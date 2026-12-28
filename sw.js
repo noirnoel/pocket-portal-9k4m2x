@@ -1,4 +1,4 @@
-const CACHE_NAME = 'room-log-portal-v5';
+const CACHE_NAME = 'room-log-portal-v6';
 const APP_SHELL = [
   './',
   './index.html',
