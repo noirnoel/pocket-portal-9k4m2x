@@ -1,8 +1,10 @@
-const CACHE_NAME = 'celestial-garden-v3';
+const CACHE_NAME = 'room-log-portal-v4';
 const APP_SHELL = [
   './',
   './index.html',
+  './character-morning.jpg',
   './character-default.jpg',
+  './character-night.jpg',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',

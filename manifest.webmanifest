@@ -1,13 +1,13 @@
 {
-  "name": "Celestial Garden - 星詠みマイポータル",
-  "short_name": "星詠みポータル",
-  "description": "空中庭園の星霊と過ごすスケジュール・ToDo・天気・ニュースポータル",
+  "name": "Room Log - マイポータル",
+  "short_name": "マイポータル",
+  "description": "予定・ToDo・天気・ニュースをまとめた自分専用ホームポータル",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0C1628",
-  "theme_color": "#0C1628",
+  "background_color": "#08101A",
+  "theme_color": "#08101A",
   "lang": "ja",
   "icons": [
     {
