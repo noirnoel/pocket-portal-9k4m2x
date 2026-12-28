@@ -1858,15 +1858,24 @@
           <p style="font-size:0.76rem; font-weight:700; color:var(--accent-soft); margin-bottom:6px;">定番アプリの表示 ON / OFF</p>
           <div class="preset-toggle-wrap" id="presetToggleWrap"></div>
 
-          <p style="font-size:0.76rem; font-weight:700; color:var(--accent-soft); margin-bottom:6px;">お気に入りアプリ・URLを追加</p>
+          <p style="font-size:0.76rem; font-weight:700; color:var(--accent-soft); margin-bottom:4px;">好きなゲーム・アプリをかんたん追加</p>
+          <p style="font-size:0.71rem; color:var(--text-sub); margin-bottom:8px;">
+            Google Playの「共有」でコピーしたURLをそのまま貼るだけで自動変換されます。
+          </p>
           <form id="customAppForm">
             <div class="field-row">
               <label for="customAppName">表示名</label>
-              <input type="text" id="customAppName" class="input-box" style="min-height:40px;" placeholder="例：Discord、楽天、乗換案内" maxlength="20" required>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="customAppName" class="input-box" style="min-height:40px;" placeholder="例：ウマ娘、モンスト、楽天" maxlength="20" required>
+                <button type="button" class="mini-btn" id="searchPlayStoreBtn">Playストアで探す</button>
+              </div>
             </div>
             <div class="field-row">
-              <label for="customAppUrl">起動URL（または https://〜）</label>
-              <input type="text" id="customAppUrl" class="input-box" style="min-height:40px;" placeholder="例：https://discord.com/app" maxlength="300" required>
+              <label for="customAppUrl">Google Play共有URL または 起動URL</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="customAppUrl" class="input-box" style="min-height:40px;" placeholder="Playストアの共有リンクを貼り付け" maxlength="420" required>
+                <button type="button" class="mini-btn" id="pasteClipUrlBtn">貼付</button>
+              </div>
             </div>
             <button type="submit" class="btn btn-primary btn-block" style="min-height:40px;">ランチャーに追加</button>
           </form>
@@ -1910,7 +1919,7 @@
       }
 
       const defaultState = {
-        themeVersion: 3,
+        themeVersion: 4,
         charaName: 'セレス',
         playerName: 'あなた',
         level: 1,
@@ -1931,7 +1940,7 @@
         customAreaName: '',
         geminiModel: 'gemini-2.5-flash',
         shareContext: false,
-        enabledPresetApps: ['line', 'gmail', 'gcal', 'gmaps', 'youtube', 'x', 'paypay', 'gkeep'],
+        enabledPresetApps: ['svwb', 'line', 'gmail', 'gcal', 'gmaps', 'youtube', 'x', 'paypay', 'gkeep'],
         customApps: [],
         schedules: [],
         quests: [
@@ -1959,6 +1968,12 @@
             if (!parsed.charaScale || parsed.charaScale === 100) merged.charaScale = 107;
             if (merged.timeModeOverride === 'evening') merged.timeModeOverride = 'auto';
             merged.themeVersion = 3;
+          }
+          if (!parsed.themeVersion || parsed.themeVersion < 4) {
+            if (!merged.enabledPresetApps.includes('svwb')) {
+              merged.enabledPresetApps = ['svwb', ...merged.enabledPresetApps];
+            }
+            merged.themeVersion = 4;
           }
           if (typeof merged.affection !== 'number') merged.affection = 10 + (merged.level - 1) * 8;
           return merged;
@@ -2133,6 +2148,30 @@
       // =========================================================
       const PRESET_APPS = [
         {
+          id: 'svwb',
+          name: 'シャドバWB',
+          bg: 'linear-gradient(135deg, #4338CA, #1E1B4B)',
+          androidIntent: 'intent://#Intent;package=jp.co.cygames.ShadowverseWorldsBeyond;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Djp.co.cygames.ShadowverseWorldsBeyond;end',
+          url: 'https://play.google.com/store/apps/details?id=jp.co.cygames.ShadowverseWorldsBeyond',
+          svg: '<rect x="6" y="3" width="13" height="17" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h10"/><polygon points="12.5 8 15 11.5 12.5 15 10 11.5"/>'
+        },
+        {
+          id: 'shadowverse1',
+          name: 'Shadowverse',
+          bg: 'linear-gradient(135deg, #1D4ED8, #172554)',
+          androidIntent: 'intent://#Intent;scheme=shadowverse;package=jp.co.cygames.Shadowverse;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Djp.co.cygames.Shadowverse;end',
+          url: 'https://play.google.com/store/apps/details?id=jp.co.cygames.Shadowverse',
+          svg: '<rect x="5" y="3" width="14" height="18" rx="2"/><polygon points="12 7.5 15 12 12 16.5 9 12"/>'
+        },
+        {
+          id: 'pokepoke',
+          name: 'ポケポケ',
+          bg: 'linear-gradient(135deg, #0284C7, #0369A1)',
+          androidIntent: 'intent://#Intent;package=jp.pokemon.pokemontcgp;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Djp.pokemon.pokemontcgp;end',
+          url: 'https://play.google.com/store/apps/details?id=jp.pokemon.pokemontcgp',
+          svg: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="12" r="3.2"/><line x1="5" y1="12" x2="8.8" y2="12"/><line x1="15.2" y1="12" x2="19" y2="12"/>'
+        },
+        {
           id: 'line',
           name: 'LINE',
           bg: 'linear-gradient(135deg, #16A34A, #15803D)',
@@ -2218,10 +2257,66 @@
           bg: 'linear-gradient(135deg, #334155, #1E293B)',
           url: 'https://www.amazon.co.jp/',
           svg: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>'
+        },
+        {
+          id: 'discord',
+          name: 'Discord',
+          bg: 'linear-gradient(135deg, #4F46E5, #3730A3)',
+          androidIntent: 'intent://#Intent;package=com.discord;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=https%3A%2F%2Fdiscord.com%2Fapp;end',
+          url: 'https://discord.com/app',
+          svg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/>'
+        },
+        {
+          id: 'mercari',
+          name: 'メルカリ',
+          bg: 'linear-gradient(135deg, #EF4444, #B91C1C)',
+          androidIntent: 'intent://#Intent;package=com.kouzoh.mercari;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=https%3A%2F%2Fjp.mercari.com%2F;end',
+          url: 'https://jp.mercari.com/',
+          svg: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>'
         }
       ];
 
       let isAppsEditMode = false;
+
+      function buildPackageIntentUri(pkgId) {
+        const playUrl = `https://play.google.com/store/apps/details?id=${pkgId}`;
+        return `intent://#Intent;package=${pkgId};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${encodeURIComponent(playUrl)};end`;
+      }
+
+      /**
+       * Google Play共有テキスト・PlayストアURL・パッケージ名・通常URLのいずれでも安全に起動リンクへ自動変換
+       */
+      function normalizeUserAppInput(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed) return { href: '#', fallback: '#', extractedTitle: '' };
+
+        // 1. Google Play 共有テキストやURL（前後にアプリ名が含まれていても自動抽出）
+        const playMatch = trimmed.match(/https?:\/\/play\.google\.com\/store\/apps\/details\?[^\s"'<>]*?\bid=([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)/i);
+        if (playMatch) {
+          const pkg = playMatch[1];
+          const prefixText = trimmed.slice(0, playMatch.index).replace(/[-:：|｜\s]+$/, '').trim();
+          const playUrl = `https://play.google.com/store/apps/details?id=${pkg}`;
+          return {
+            href: buildPackageIntentUri(pkg),
+            fallback: playUrl,
+            extractedTitle: prefixText.slice(0, 20)
+          };
+        }
+
+        // 2. Android パッケージ名単体（例: jp.co.cygames.ShadowverseWorldsBeyond）
+        if (/^[a-z][a-z0-9_]*(?:\.[a-z0-9_]+){2,}$/i.test(trimmed) && !/\.(com|jp|net|org|io|app|dev|co)$/i.test(trimmed)) {
+          const playUrl = `https://play.google.com/store/apps/details?id=${trimmed}`;
+          return {
+            href: buildPackageIntentUri(trimmed),
+            fallback: playUrl,
+            extractedTitle: ''
+          };
+        }
+
+        // 3. 既存の intent:// または https:// URL
+        const safe = sanitizeLauncherHref(trimmed);
+        return { href: safe, fallback: safe, extractedTitle: '' };
+      }
 
       function sanitizeLauncherHref(raw) {
         const trimmed = String(raw || '').trim();
@@ -2268,7 +2363,10 @@
         });
 
         (state.customApps || []).forEach((cApp) => {
-          const safeHref = sanitizeLauncherHref(cApp.url);
+          const rawTarget = (!isAndroid && cApp.fallbackUrl && cApp.url?.startsWith('intent://'))
+            ? cApp.fallbackUrl
+            : cApp.url;
+          const safeHref = sanitizeLauncherHref(rawTarget);
           const initial = Array.from(cApp.name || 'A')[0] || 'A';
           const delBtn = isAppsEditMode
             ? `<button type="button" class="app-del-chip" data-del-custom-app="${escapeHtml(cApp.id)}" aria-label="${escapeHtml(cApp.name)}を削除">×</button>`
@@ -3091,21 +3189,54 @@
             showToast('アプリを削除しました');
           }
         });
+        document.getElementById('searchPlayStoreBtn').addEventListener('click', () => {
+          const q = document.getElementById('customAppName').value.trim();
+          const searchUrl = q
+            ? `https://play.google.com/store/search?q=${encodeURIComponent(q)}&c=apps&hl=ja`
+            : 'https://play.google.com/store/games?hl=ja';
+          window.open(searchUrl, '_blank', 'noopener,noreferrer');
+        });
+
+        document.getElementById('pasteClipUrlBtn').addEventListener('click', async () => {
+          if (!navigator.clipboard?.readText) {
+            showToast('入力欄を長押しして貼り付けてください');
+            return;
+          }
+          try {
+            const clip = (await navigator.clipboard.readText()).trim();
+            if (!clip) {
+              showToast('クリップボードが空です');
+              return;
+            }
+            const urlEl = document.getElementById('customAppUrl');
+            const nameEl = document.getElementById('customAppName');
+            urlEl.value = clip;
+            const parsed = normalizeUserAppInput(clip);
+            if (!nameEl.value.trim() && parsed.extractedTitle) {
+              nameEl.value = parsed.extractedTitle;
+            }
+            showToast('貼り付けました');
+          } catch {
+            showToast('入力欄を長押しして貼り付けてください');
+          }
+        });
+
         document.getElementById('customAppForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const nameEl = document.getElementById('customAppName');
           const urlEl = document.getElementById('customAppUrl');
-          const name = nameEl.value.trim();
-          const safeUrl = sanitizeLauncherHref(urlEl.value);
-          if (!name || safeUrl === '#') {
-            showToast('有効なURL（https://〜）を入力してください');
+          const converted = normalizeUserAppInput(urlEl.value);
+          const name = nameEl.value.trim() || converted.extractedTitle;
+          if (!name || converted.href === '#') {
+            showToast('有効なGoogle Play共有リンクまたはURLを入力してください');
             return;
           }
           state.customApps = state.customApps || [];
           state.customApps.push({
             id: `capp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
             name,
-            url: safeUrl
+            url: converted.href,
+            fallbackUrl: converted.fallback
           });
           saveState();
           nameEl.value = '';
