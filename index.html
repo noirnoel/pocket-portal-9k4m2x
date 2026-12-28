@@ -1281,6 +1281,122 @@
       color: #FFFFFF;
     }
 
+    /* 5分ニュース読み上げ（ラジオプレイヤー）用の見た目設定 */
+    .radio-banner-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(116, 207, 245, 0.65);
+      background: linear-gradient(135deg, rgba(16, 44, 68, 0.92), rgba(10, 24, 40, 0.92));
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .radio-stage-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: #081320;
+      border: 1px solid var(--border-ui);
+      margin: 10px 0 12px;
+    }
+
+    .radio-part-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(76, 201, 240, 0.2);
+      border: 1px solid var(--accent-main);
+      color: var(--accent-soft);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .radio-caption-text {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--text-white);
+      min-height: 4.8em;
+      max-height: 9.6em;
+      overflow-y: auto;
+    }
+
+    .radio-progress-track {
+      width: 100%;
+      height: 6px;
+      margin-top: 10px;
+      border-radius: 999px;
+      background: #102236;
+      overflow: hidden;
+    }
+
+    .radio-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-main), var(--accent-cta));
+      transition: width 0.25s ease;
+    }
+
+    .radio-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .radio-ctrl-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-ui);
+      background: var(--bg-elevated);
+      color: var(--text-white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .radio-ctrl-btn.main-play {
+      flex: 1.4;
+      background: var(--accent-cta);
+      border-color: #F8D578;
+      color: #0F172A;
+    }
+
+    .speed-chip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .speed-chip {
+      flex: 1;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-ui);
+      background: #091421;
+      color: var(--text-sub);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-chip.is-active {
+      background: var(--accent-main);
+      border-color: var(--accent-main);
+      color: #06121E;
+    }
+
     /* トースト */
     .toast-bar {
       position: fixed;
@@ -1466,6 +1582,18 @@
                   </svg>
                 </span>
               </button>
+
+              <button type="button" class="side-card-btn" id="openRadioCardBtn">
+                <div class="card-text-col">
+                  <div class="card-en-title">RADIO</div>
+                  <div class="card-jp-sub" id="cardRadioSub">5分ニュース読み上げ</div>
+                </div>
+                <span class="card-circle-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <polygon points="8 5 19 12 8 19 8 5"/>
+                  </svg>
+                </span>
+              </button>
             </div>
           </div>
 
@@ -1629,6 +1757,13 @@
               <h3>最新ニュース</h3>
               <button type="button" class="mini-btn" id="refreshNewsBtn">更新</button>
             </div>
+            <button type="button" class="radio-banner-btn" id="openRadioFromNewsBtn">
+              <span style="text-align:left;">
+                <span style="display:block; font-size:0.86rem; color:#FFFFFF;">▶ 今日の5分ニュースを聴く</span>
+                <span style="display:block; font-size:0.71rem; color:var(--text-sub); font-weight:400;">天気＋総合・AIの主要ニュースを音声で読み上げます</span>
+              </span>
+              <span class="mini-pill-tag">RADIO</span>
+            </button>
             <div class="subtab-bar" role="tablist" aria-label="ニュースジャンル切り替え">
               <button type="button" role="tab" class="subtab-btn is-selected" id="newsTabAi" data-news-cat="ai" aria-selected="true">AIニュース</button>
               <button type="button" role="tab" class="subtab-btn" id="newsTabGeneral" data-news-cat="general" aria-selected="false">総合ニュース</button>
@@ -1879,6 +2014,43 @@
             </div>
             <button type="submit" class="btn btn-primary btn-block" style="min-height:40px;">ランチャーに追加</button>
           </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5分ニュース読み上げ（ラジオプレイヤー）画面 -->
+    <div class="modal-backdrop" id="radioModal" role="dialog" aria-modal="true" aria-labelledby="radioModalTitle">
+      <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+          <div>
+            <h2 style="font-size:1.02rem; font-weight:800;" id="radioModalTitle">5分ニュース読み上げ</h2>
+            <p style="font-size:0.72rem; color:var(--text-sub);" id="radioEstimateText">スマホ標準音声・API連携不要</p>
+          </div>
+          <button type="button" class="mini-btn" id="closeRadioModalBtn">閉じる</button>
+        </div>
+
+        <div class="radio-stage-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="radio-part-badge" id="radioPartLabel">準備中</span>
+            <span style="font-size:0.73rem; color:var(--text-sub);" class="num" id="radioStepCounter">0 / 0</span>
+          </div>
+          <p class="radio-caption-text" id="radioCaptionText">ニュースを集めて読み上げ原稿を作っています...</p>
+          <div class="radio-progress-track">
+            <div class="radio-progress-fill" id="radioProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="radio-controls-row">
+          <button type="button" class="radio-ctrl-btn" id="radioPrevBtn" aria-label="前の項目へ">前へ</button>
+          <button type="button" class="radio-ctrl-btn main-play" id="radioPlayPauseBtn">再生</button>
+          <button type="button" class="radio-ctrl-btn" id="radioNextBtn" aria-label="次の項目へ">次へ</button>
+          <button type="button" class="radio-ctrl-btn" id="radioStopBtn">停止</button>
+        </div>
+
+        <div class="speed-chip-row" aria-label="読み上げる速さ">
+          <button type="button" class="speed-chip is-active" data-radio-rate="1.0">1.0倍（標準）</button>
+          <button type="button" class="speed-chip" data-radio-rate="1.15">1.15倍（少し速め）</button>
+          <button type="button" class="speed-chip" data-radio-rate="1.35">1.35倍（時短）</button>
         </div>
       </div>
     </div>
@@ -2869,6 +3041,26 @@
         }
       }
 
+      // ニュース本文の概要から飾りタグ（HTMLタグ）や余分な空白を取り除き、読み上げやすい文章に整える
+      function cleanNewsSummaryText(rawHtml, titleText = '') {
+        if (!rawHtml) return '';
+        const doc = new DOMParser().parseFromString(String(rawHtml), 'text/html');
+        let plain = (doc.body?.textContent || '')
+          .replace(/https?:\/\/\S+/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (titleText && plain.startsWith(titleText)) {
+          plain = plain.slice(titleText.length).trim();
+        }
+        // 長すぎる場合は約120文字までの区切りの良い文に整える（全体の読み上げ時間を約5分に保つため）
+        if (plain.length > 125) {
+          const cut = plain.slice(0, 125);
+          const periodIdx = cut.lastIndexOf('。');
+          plain = periodIdx >= 40 ? cut.slice(0, periodIdx + 1) : `${cut}。`;
+        }
+        return plain;
+      }
+
       function parseXmlFeedItems(xmlText, sourceName) {
         const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
         const rssItems = Array.from(doc.querySelectorAll('item'));
@@ -2878,7 +3070,9 @@
           const linkNode = node.querySelector('link');
           const rawLink = linkNode?.getAttribute('href') || linkNode?.textContent?.trim() || '#';
           const pub = node.querySelector('pubDate, published, updated')?.textContent?.trim() || '';
-          return { title, link: sanitizeHttpUrl(rawLink), pubDate: pub, source: sourceName };
+          const rawDesc = node.querySelector('description, summary, content')?.textContent || '';
+          const summary = cleanNewsSummaryText(rawDesc, title);
+          return { title, summary, link: sanitizeHttpUrl(rawLink), pubDate: pub, source: sourceName };
         });
       }
 
@@ -2889,16 +3083,20 @@
           if (res1.ok) {
             const j = await res1.json();
             if (j.status === 'ok' && Array.isArray(j.items) && j.items.length > 0) {
-              return j.items.slice(0, 10).map((it) => ({
-                title: it.title || '無題の記事',
-                link: sanitizeHttpUrl(it.link),
-                pubDate: it.pubDate || '',
-                source: feedObj.source
-              }));
+              return j.items.slice(0, 10).map((it) => {
+                const title = it.title || '無題の記事';
+                return {
+                  title,
+                  summary: cleanNewsSummaryText(it.description || it.content || '', title),
+                  link: sanitizeHttpUrl(it.link),
+                  pubDate: it.pubDate || '',
+                  source: feedObj.source
+                };
+              });
             }
           }
         } catch {
-          // fallback
+          // 最初の取得先が混んでいるときは予備の取得先へ切り替える
         }
         const api2 = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedObj.url)}`;
         const res2 = await fetch(api2);
@@ -2980,6 +3178,271 @@
             </a>
           </li>
         `).join('');
+      }
+
+      // =========================================================
+      // 約5分のニュース読み上げ機能（API不要・スマホ標準音声）
+      // 長い文章を一度に渡すと途中で止まる機種があるため、1項目ずつ順番に再生する
+      // =========================================================
+      let radioSegments = [];
+      let radioCurrentIdx = 0;
+      let radioIsPlaying = false;
+      let radioIsPaused = false;
+      let radioRate = 1.0;
+      let radioSessionId = 0;
+      let screenWakeLock = null;
+
+      // 再生中にスマホの画面が勝手に暗くなって音が止まるのを防ぐ
+      async function requestScreenKeepAwake() {
+        try {
+          if ('wakeLock' in navigator && !screenWakeLock) {
+            screenWakeLock = await navigator.wakeLock.request('screen');
+            screenWakeLock.addEventListener('release', () => {
+              screenWakeLock = null;
+            });
+          }
+        } catch {
+          // 非対応の機種ではそのまま続行する
+        }
+      }
+
+      function releaseScreenKeepAwake() {
+        if (screenWakeLock) {
+          screenWakeLock.release().catch(() => {});
+          screenWakeLock = null;
+        }
+      }
+
+      // 指定ジャンルのニュース一覧を取得する（15分以内の保存データがあればそれを使う）
+      async function getNewsItemsForRadio(category) {
+        const cacheKey = `pandemonium_news_cache_${category}`;
+        try {
+          const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+          if (
+            cached &&
+            Date.now() - cached.ts < 15 * 60 * 1000 &&
+            Array.isArray(cached.items) &&
+            cached.items.length > 0 &&
+            cached.items.some((x) => typeof x.summary === 'string')
+          ) {
+            return cached.items;
+          }
+        } catch {
+          // 保存データがない場合は新しく取得する
+        }
+        const cfg = NEWS_SOURCES[category];
+        const results = await Promise.allSettled(cfg.feeds.map((f) => fetchSingleFeed(f)));
+        const merged = [];
+        results.forEach((r) => {
+          if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+            merged.push(...r.value);
+          }
+        });
+        if (merged.length > 0) {
+          const topItems = merged.slice(0, 12);
+          localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: topItems }));
+          return topItems;
+        }
+        return [];
+      }
+
+      // 約5分間（1,300〜1,650文字前後）の読み上げ台本を組み立てる
+      async function buildFiveMinuteRadioSegments() {
+        const now = new Date();
+        const daysJp = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
+        const periodKey = getEffectiveTimePeriod(now.getHours()).key;
+        const greeting = periodKey === 'morning'
+          ? 'おはようございます。'
+          : periodKey === 'day'
+            ? 'こんにちは。'
+            : 'こんばんは。今日もお疲れさまです。';
+
+        const today = getLocalTodayStr(now);
+        const todaySchedCount = state.schedules.filter((s) => s.date === today).length;
+        const remainQuestCount = state.quests.filter((q) => !q.done).length;
+
+        let weatherSentence = '';
+        if (latestWeatherSummary) {
+          const rainAdvice = latestWeatherSummary.rainProb >= 50
+            ? '雨が降りやすいので、傘を持っていくと安心です。'
+            : '大きな雨の心配は少なそうです。';
+          weatherSentence = `現在の${latestWeatherSummary.area}の天気は${latestWeatherSummary.text}、気温は${latestWeatherSummary.temp}度、降水確率は${latestWeatherSummary.rainProb}パーセントです。${rainAdvice}`;
+        }
+
+        const planSentence = `今日の予定は${todaySchedCount}件、残りのやることは${remainQuestCount}件です。`;
+
+        const segments = [
+          {
+            label: 'オープニング',
+            text: `${greeting}${now.getMonth() + 1}月${now.getDate()}日、${daysJp[now.getDay()]}の5分ニュースをお届けします。${weatherSentence}${planSentence}それでは、今日の主要なニュースを見ていきましょう。`
+          }
+        ];
+
+        const [generalItems, aiItems] = await Promise.all([
+          getNewsItemsForRadio('general'),
+          getNewsItemsForRadio('ai')
+        ]);
+
+        const topGeneral = generalItems.slice(0, 5);
+        const topAi = aiItems.slice(0, 5);
+
+        if (topGeneral.length > 0) {
+          topGeneral.forEach((item, idx) => {
+            const lead = idx === 0 ? 'はじめに、総合ニュースを5本お伝えします。1つ目です。' : `総合ニュース、${idx + 1}つ目です。`;
+            const body = item.summary ? `。${item.summary}` : '。';
+            segments.push({
+              label: `総合ニュース ${idx + 1}/${topGeneral.length}`,
+              text: `${lead}「${item.title}」${body}`
+            });
+          });
+        }
+
+        if (topAi.length > 0) {
+          topAi.forEach((item, idx) => {
+            const lead = idx === 0 ? '続いて、注目のAIニュースをお伝えします。1つ目です。' : `AIニュース、${idx + 1}つ目です。`;
+            const body = item.summary ? `。${item.summary}` : '。';
+            segments.push({
+              label: `AIニュース ${idx + 1}/${topAi.length}`,
+              text: `${lead}「${item.title}」${body}`
+            });
+          });
+        }
+
+        if (topGeneral.length === 0 && topAi.length === 0) {
+          segments.push({
+            label: 'お知らせ',
+            text: '現在ニュースの取得先サーバーが混み合っているか、インターネットに繋がっていないため、記事を取得できませんでした。通信状態の良いところで再度お試しください。'
+          });
+        } else {
+          segments.push({
+            label: 'エンディング',
+            text: '以上、本日の主要5分ニュースをお伝えしました。気になる記事はニュース一覧からタップして本文を読めます。今日も自分のペースで、良い1日をお過ごしください。'
+          });
+        }
+
+        return segments;
+      }
+
+      function getJapaneseVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find((v) => /^ja(-|_|$)/i.test(v.lang) && /google|日本語|female|kyoko|haruka|nanami/i.test(v.name)) ||
+          voices.find((v) => /^ja(-|_|$)/i.test(v.lang)) ||
+          null
+        );
+      }
+
+      function updateRadioUi() {
+        const total = radioSegments.length;
+        const cur = total > 0 ? Math.min(total, radioCurrentIdx + 1) : 0;
+        const seg = radioSegments[radioCurrentIdx];
+
+        document.getElementById('radioPartLabel').textContent = seg ? seg.label : '待機中';
+        document.getElementById('radioStepCounter').textContent = `${cur} / ${total}`;
+        if (seg) {
+          document.getElementById('radioCaptionText').textContent = seg.text;
+        }
+        const pct = total > 0 ? Math.round((cur / total) * 100) : 0;
+        document.getElementById('radioProgressFill').style.width = `${pct}%`;
+
+        const playBtn = document.getElementById('radioPlayPauseBtn');
+        if (radioIsPlaying && !radioIsPaused) {
+          playBtn.textContent = '一時停止';
+          document.getElementById('cardRadioSub').textContent = '再生中...';
+        } else if (radioIsPlaying && radioIsPaused) {
+          playBtn.textContent = '再開';
+          document.getElementById('cardRadioSub').textContent = '一時停止中';
+        } else {
+          playBtn.textContent = '再生';
+          document.getElementById('cardRadioSub').textContent = '5分ニュース読み上げ';
+        }
+
+        // 全体の文字数からおよその再生時間を計算して表示する（1分あたり約320文字×速度）
+        const totalChars = radioSegments.reduce((acc, s) => acc + s.text.length, 0);
+        if (totalChars > 0) {
+          const mins = Math.max(1, Math.round((totalChars / (320 * radioRate)) * 10) / 10);
+          document.getElementById('radioEstimateText').textContent = `全${total}項目（約${mins}分）・スマホ標準音声`;
+        }
+      }
+
+      function stopRadioPlayback() {
+        radioSessionId += 1;
+        radioIsPlaying = false;
+        radioIsPaused = false;
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        releaseScreenKeepAwake();
+        updateRadioUi();
+      }
+
+      function speakCurrentRadioSegment() {
+        if (!('speechSynthesis' in window)) {
+          document.getElementById('radioCaptionText').textContent = 'お使いのブラウザは音声読み上げに対応していません。Chromeでお試しください。';
+          return;
+        }
+        if (radioCurrentIdx < 0 || radioCurrentIdx >= radioSegments.length) {
+          stopRadioPlayback();
+          return;
+        }
+
+        const mySession = ++radioSessionId;
+        window.speechSynthesis.cancel();
+
+        const seg = radioSegments[radioCurrentIdx];
+        const utter = new SpeechSynthesisUtterance(seg.text);
+        utter.lang = 'ja-JP';
+        utter.rate = radioRate;
+        utter.pitch = 1.03;
+        const jaVoice = getJapaneseVoice();
+        if (jaVoice) utter.voice = jaVoice;
+
+        radioIsPlaying = true;
+        radioIsPaused = false;
+        updateRadioUi();
+        requestScreenKeepAwake();
+
+        utter.onend = () => {
+          if (mySession !== radioSessionId) return;
+          if (radioCurrentIdx + 1 < radioSegments.length) {
+            radioCurrentIdx += 1;
+            speakCurrentRadioSegment();
+          } else {
+            stopRadioPlayback();
+            showToast('5分ニュースの読み上げが完了しました');
+          }
+        };
+
+        utter.onerror = () => {
+          if (mySession !== radioSessionId) return;
+          stopRadioPlayback();
+        };
+
+        window.speechSynthesis.speak(utter);
+      }
+
+      async function openRadioPlayerAndPrepare(autoStart = true) {
+        const modal = document.getElementById('radioModal');
+        modal.classList.add('is-open');
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+        }
+
+        if (radioSegments.length === 0) {
+          document.getElementById('radioPartLabel').textContent = '準備中';
+          document.getElementById('radioCaptionText').textContent = '最新の総合ニュースとAIニュースを集めて、約5分の原稿を作っています...';
+          radioSegments = await buildFiveMinuteRadioSegments();
+          radioCurrentIdx = 0;
+          updateRadioUi();
+        }
+
+        if (autoStart && !radioIsPlaying) {
+          speakCurrentRadioSegment();
+        } else {
+          updateRadioUi();
+        }
       }
 
       // Gemini API 会話
@@ -3432,7 +3895,65 @@
             loadNews(cat, false);
           });
         });
-        document.getElementById('refreshNewsBtn').addEventListener('click', () => loadNews(currentNewsCat, true));
+        document.getElementById('refreshNewsBtn').addEventListener('click', () => {
+          radioSegments = [];
+          loadNews(currentNewsCat, true);
+        });
+
+        // 5分ニュース読み上げ（ラジオプレイヤー）のボタン操作
+        document.getElementById('openRadioCardBtn').addEventListener('click', () => {
+          openRadioPlayerAndPrepare(true);
+        });
+        document.getElementById('openRadioFromNewsBtn').addEventListener('click', () => {
+          openRadioPlayerAndPrepare(true);
+        });
+        document.getElementById('closeRadioModalBtn').addEventListener('click', () => {
+          document.getElementById('radioModal').classList.remove('is-open');
+        });
+        document.getElementById('radioPlayPauseBtn').addEventListener('click', () => {
+          if (!('speechSynthesis' in window)) return;
+          if (!radioIsPlaying) {
+            if (radioCurrentIdx >= radioSegments.length) radioCurrentIdx = 0;
+            speakCurrentRadioSegment();
+          } else if (!radioIsPaused) {
+            window.speechSynthesis.pause();
+            radioIsPaused = true;
+            updateRadioUi();
+          } else {
+            window.speechSynthesis.resume();
+            radioIsPaused = false;
+            updateRadioUi();
+          }
+        });
+        document.getElementById('radioPrevBtn').addEventListener('click', () => {
+          if (radioSegments.length === 0) return;
+          radioCurrentIdx = Math.max(0, radioCurrentIdx - 1);
+          speakCurrentRadioSegment();
+        });
+        document.getElementById('radioNextBtn').addEventListener('click', () => {
+          if (radioSegments.length === 0) return;
+          if (radioCurrentIdx + 1 < radioSegments.length) {
+            radioCurrentIdx += 1;
+            speakCurrentRadioSegment();
+          } else {
+            stopRadioPlayback();
+          }
+        });
+        document.getElementById('radioStopBtn').addEventListener('click', () => {
+          radioCurrentIdx = 0;
+          stopRadioPlayback();
+        });
+        document.querySelectorAll('[data-radio-rate]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            radioRate = Number(chip.getAttribute('data-radio-rate')) || 1.0;
+            document.querySelectorAll('[data-radio-rate]').forEach((c) => c.classList.toggle('is-active', c === chip));
+            if (radioIsPlaying && !radioIsPaused) {
+              speakCurrentRadioSegment();
+            } else {
+              updateRadioUi();
+            }
+          });
+        });
 
         // 時間帯別画像差し替え
         document.querySelectorAll('[data-pick]').forEach((btn) => {
