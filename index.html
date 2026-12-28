@@ -1155,6 +1155,130 @@
       margin: 2px 0;
     }
 
+    /* APPS ランチャーモーダル（4列アイコングリッド＋カスタマイズ） */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px 8px;
+      margin: 10px 0 6px;
+    }
+
+    .app-tile-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-tile-link {
+      width: 100%;
+      min-height: 74px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text-white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .app-tile-link:active, .app-tile-link:focus-visible {
+      background: rgba(116, 207, 245, 0.14);
+    }
+
+    .app-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      color: #FFFFFF;
+      font-size: 1.05rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .app-icon-box svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .app-tile-name {
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-white);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .app-del-chip {
+      position: absolute;
+      top: 0;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid #FCA5A5;
+      background: #7F1D1D;
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .apps-edit-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(116, 207, 245, 0.28);
+    }
+
+    .apps-edit-box.is-open {
+      display: block;
+    }
+
+    .preset-toggle-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-chip-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-ui);
+      background: #091421;
+      color: var(--text-sub);
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-chip-btn.is-on {
+      background: rgba(76, 201, 240, 0.22);
+      border-color: var(--accent-main);
+      color: #FFFFFF;
+    }
+
     /* トースト */
     .toast-bar {
       position: fixed;
@@ -1270,6 +1394,21 @@
                 <span class="mini-pill-tag" id="loginBonusNotice">✦ TODAY</span>
                 <div class="card-en-title" style="font-size:0.76rem;" id="cardTodayTitle">ログインボーナス</div>
                 <div class="card-jp-sub" id="cardTodaySub">本日の報酬を受け取れます</div>
+              </button>
+
+              <button type="button" class="side-card-btn" id="openAppsModalBtn">
+                <div class="card-text-col">
+                  <div class="card-en-title">APPS</div>
+                  <div class="card-jp-sub" id="cardAppsSub">アプリ起動 8件</div>
+                </div>
+                <span class="card-circle-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                  </svg>
+                </span>
               </button>
 
               <button type="button" class="side-card-btn" id="quickScheduleBtn">
@@ -1696,6 +1835,43 @@
       </div>
     </div>
 
+    <!-- APPS アプリ起動ランチャーモーダル -->
+    <div class="modal-backdrop" id="appsModal" role="dialog" aria-modal="true" aria-labelledby="appsModalTitle">
+      <div class="modal-card" style="max-height:86dvh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+          <div>
+            <h2 style="font-size:1.02rem; font-weight:800;" id="appsModalTitle">APPS アプリ起動</h2>
+            <p style="font-size:0.73rem; color:var(--text-sub);">タップでスマホ内の対応アプリを起動します</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="mini-btn" id="toggleAppsEditBtn">編集</button>
+            <button type="button" class="mini-btn" id="closeAppsModalBtn" aria-label="アプリ一覧を閉じる">閉じる</button>
+          </div>
+        </div>
+
+        <div class="apps-grid" id="appsGrid"></div>
+
+        <!-- 編集・追加エリア -->
+        <div class="apps-edit-box" id="appsEditBox">
+          <p style="font-size:0.76rem; font-weight:700; color:var(--accent-soft); margin-bottom:6px;">定番アプリの表示 ON / OFF</p>
+          <div class="preset-toggle-wrap" id="presetToggleWrap"></div>
+
+          <p style="font-size:0.76rem; font-weight:700; color:var(--accent-soft); margin-bottom:6px;">お気に入りアプリ・URLを追加</p>
+          <form id="customAppForm">
+            <div class="field-row">
+              <label for="customAppName">表示名</label>
+              <input type="text" id="customAppName" class="input-box" style="min-height:40px;" placeholder="例：Discord、楽天、乗換案内" maxlength="20" required>
+            </div>
+            <div class="field-row">
+              <label for="customAppUrl">起動URL（または https://〜）</label>
+              <input type="text" id="customAppUrl" class="input-box" style="min-height:40px;" placeholder="例：https://discord.com/app" maxlength="300" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="min-height:40px;">ランチャーに追加</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
     <!-- トースト通知 -->
     <div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
   </div>
@@ -1753,6 +1929,8 @@
         customAreaName: '',
         geminiModel: 'gemini-2.5-flash',
         shareContext: false,
+        enabledPresetApps: ['line', 'gmail', 'gcal', 'gmaps', 'youtube', 'x', 'paypay', 'gkeep'],
+        customApps: [],
         schedules: [],
         quests: [
           { id: 'q_init_1', title: '今日の予定と天気をチェックする', kind: 'daily', priority: 'normal', done: false },
@@ -1768,6 +1946,8 @@
           const merged = {
             ...structuredClone(defaultState),
             ...parsed,
+            enabledPresetApps: Array.isArray(parsed.enabledPresetApps) ? parsed.enabledPresetApps : structuredClone(defaultState.enabledPresetApps),
+            customApps: Array.isArray(parsed.customApps) ? parsed.customApps : [],
             schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
             quests: Array.isArray(parsed.quests) ? parsed.quests : structuredClone(defaultState.quests)
           };
@@ -1941,6 +2121,179 @@
         }
 
         document.getElementById('quickQuestText').textContent = `ToDo 残り ${remainQuests.length}件`;
+        const totalAppsCount = (state.enabledPresetApps?.length || 0) + (state.customApps?.length || 0);
+        const cardAppsEl = document.getElementById('cardAppsSub');
+        if (cardAppsEl) cardAppsEl.textContent = `アプリ起動 ${totalAppsCount}件`;
+      }
+
+      // =========================================================
+      // APPS アプリ起動ランチャー定義＆描画
+      // =========================================================
+      const PRESET_APPS = [
+        {
+          id: 'line',
+          name: 'LINE',
+          bg: 'linear-gradient(135deg, #16A34A, #15803D)',
+          url: 'https://line.me/R/',
+          svg: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'
+        },
+        {
+          id: 'gmail',
+          name: 'Gmail',
+          bg: 'linear-gradient(135deg, #DC2626, #991B1B)',
+          androidIntent: 'intent://#Intent;scheme=googlegmail;package=com.google.android.gm;S.browser_fallback_url=https%3A%2F%2Fmail.google.com%2F;end',
+          url: 'https://mail.google.com/',
+          svg: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>'
+        },
+        {
+          id: 'gcal',
+          name: 'カレンダー',
+          bg: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
+          androidIntent: 'intent://www.google.com/calendar/event#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url=https%3A%2F%2Fcalendar.google.com%2F;end',
+          url: 'https://calendar.google.com/',
+          svg: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'
+        },
+        {
+          id: 'gmaps',
+          name: 'マップ',
+          bg: 'linear-gradient(135deg, #0D9488, #0F766E)',
+          url: 'https://maps.google.com/',
+          svg: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'
+        },
+        {
+          id: 'youtube',
+          name: 'YouTube',
+          bg: 'linear-gradient(135deg, #E11D48, #BE123C)',
+          url: 'https://www.youtube.com/',
+          svg: '<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9"/>'
+        },
+        {
+          id: 'x',
+          name: 'X',
+          bg: 'linear-gradient(135deg, #1E293B, #0F172A)',
+          url: 'https://x.com/',
+          svg: '<line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/>'
+        },
+        {
+          id: 'paypay',
+          name: 'PayPay',
+          bg: 'linear-gradient(135deg, #E11D48, #9F1239)',
+          androidIntent: 'intent://#Intent;scheme=paypay;package=jp.ne.paypay.android.app;S.browser_fallback_url=https%3A%2F%2Fpaypay.ne.jp%2F;end',
+          url: 'https://paypay.ne.jp/',
+          svg: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>'
+        },
+        {
+          id: 'gkeep',
+          name: 'Keepメモ',
+          bg: 'linear-gradient(135deg, #D97706, #B45309)',
+          url: 'https://keep.google.com/',
+          svg: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>'
+        },
+        {
+          id: 'instagram',
+          name: 'Instagram',
+          bg: 'linear-gradient(135deg, #DB2777, #9333EA)',
+          url: 'https://www.instagram.com/',
+          svg: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>'
+        },
+        {
+          id: 'spotify',
+          name: 'Spotify',
+          bg: 'linear-gradient(135deg, #059669, #047857)',
+          url: 'https://open.spotify.com/',
+          svg: '<circle cx="12" cy="12" r="10"/><path d="M8 11.5c2.5-1 5.5-1 8 0"/><path d="M9 14.5c2-.7 4-.7 6 0"/>'
+        },
+        {
+          id: 'ytmusic',
+          name: 'YT Music',
+          bg: 'linear-gradient(135deg, #EA580C, #C2410C)',
+          url: 'https://music.youtube.com/',
+          svg: '<circle cx="12" cy="12" r="10"/><polygon points="10 8.5 16 12 10 15.5 10 8.5"/>'
+        },
+        {
+          id: 'amazon',
+          name: 'Amazon',
+          bg: 'linear-gradient(135deg, #334155, #1E293B)',
+          url: 'https://www.amazon.co.jp/',
+          svg: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>'
+        }
+      ];
+
+      let isAppsEditMode = false;
+
+      function sanitizeLauncherHref(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed) return '#';
+        if (/^intent:\/\/[^\s"'<>]+;end;?$/i.test(trimmed)) {
+          return trimmed;
+        }
+        try {
+          const withProto = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+          const u = new URL(withProto);
+          if (u.protocol === 'https:' || u.protocol === 'http:' || u.protocol === 'mailto:' || u.protocol === 'tel:') {
+            return u.href;
+          }
+          return '#';
+        } catch {
+          return '#';
+        }
+      }
+
+      function renderAppsModal() {
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        const gridEl = document.getElementById('appsGrid');
+        const presetWrap = document.getElementById('presetToggleWrap');
+
+        const activePresets = PRESET_APPS.filter((p) => state.enabledPresetApps.includes(p.id));
+        const tilesHtml = [];
+
+        activePresets.forEach((app) => {
+          const targetHref = (isAndroid && app.androidIntent) ? app.androidIntent : app.url;
+          const delBtn = isAppsEditMode
+            ? `<button type="button" class="app-del-chip" data-toggle-preset="${escapeHtml(app.id)}" aria-label="${escapeHtml(app.name)}を非表示にする">×</button>`
+            : '';
+          tilesHtml.push(`
+            <div class="app-tile-wrap">
+              <a class="app-tile-link" href="${escapeHtml(targetHref)}" target="_blank" rel="noopener noreferrer">
+                <span class="app-icon-box" style="background:${app.bg};" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">${app.svg}</svg>
+                </span>
+                <span class="app-tile-name">${escapeHtml(app.name)}</span>
+              </a>
+              ${delBtn}
+            </div>
+          `);
+        });
+
+        (state.customApps || []).forEach((cApp) => {
+          const safeHref = sanitizeLauncherHref(cApp.url);
+          const initial = Array.from(cApp.name || 'A')[0] || 'A';
+          const delBtn = isAppsEditMode
+            ? `<button type="button" class="app-del-chip" data-del-custom-app="${escapeHtml(cApp.id)}" aria-label="${escapeHtml(cApp.name)}を削除">×</button>`
+            : '';
+          tilesHtml.push(`
+            <div class="app-tile-wrap">
+              <a class="app-tile-link" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">
+                <span class="app-icon-box" style="background:linear-gradient(135deg, #0284C7, #1E3A8A);" aria-hidden="true">${escapeHtml(initial)}</span>
+                <span class="app-tile-name">${escapeHtml(cApp.name)}</span>
+              </a>
+              ${delBtn}
+            </div>
+          `);
+        });
+
+        if (tilesHtml.length === 0) {
+          gridEl.innerHTML = '<p class="empty-note" style="grid-column:1 / -1;">右上の「編集」から表示するアプリを選べます。</p>';
+        } else {
+          gridEl.innerHTML = tilesHtml.join('');
+        }
+
+        presetWrap.innerHTML = PRESET_APPS.map((p) => {
+          const isOn = state.enabledPresetApps.includes(p.id);
+          return `<button type="button" class="preset-chip-btn ${isOn ? 'is-on' : ''}" data-toggle-preset="${escapeHtml(p.id)}">${isOn ? '✓ ' : '+ '}${escapeHtml(p.name)}</button>`;
+        }).join('');
+
+        renderHeaderStats();
       }
 
       // 自然な日常会話トーンのセリフ
@@ -2695,6 +3048,69 @@
           loginModal.classList.remove('is-open');
         });
         document.getElementById('claimBonusBtn').addEventListener('click', claimLoginBonus);
+
+        // APPS ランチャーモーダル開閉・編集・追加
+        const appsModal = document.getElementById('appsModal');
+        document.getElementById('openAppsModalBtn').addEventListener('click', () => {
+          isAppsEditMode = false;
+          document.getElementById('appsEditBox').classList.remove('is-open');
+          document.getElementById('toggleAppsEditBtn').textContent = '編集';
+          renderAppsModal();
+          appsModal.classList.add('is-open');
+        });
+        document.getElementById('closeAppsModalBtn').addEventListener('click', () => {
+          appsModal.classList.remove('is-open');
+        });
+        document.getElementById('toggleAppsEditBtn').addEventListener('click', () => {
+          isAppsEditMode = !isAppsEditMode;
+          document.getElementById('appsEditBox').classList.toggle('is-open', isAppsEditMode);
+          document.getElementById('toggleAppsEditBtn').textContent = isAppsEditMode ? '完了' : '編集';
+          renderAppsModal();
+        });
+        appsModal.addEventListener('click', (e) => {
+          const presetBtn = e.target.closest('[data-toggle-preset]');
+          if (presetBtn) {
+            const pid = presetBtn.getAttribute('data-toggle-preset');
+            if (state.enabledPresetApps.includes(pid)) {
+              state.enabledPresetApps = state.enabledPresetApps.filter((x) => x !== pid);
+            } else {
+              state.enabledPresetApps.push(pid);
+            }
+            saveState();
+            renderAppsModal();
+            return;
+          }
+          const delCustom = e.target.closest('[data-del-custom-app]');
+          if (delCustom) {
+            const cid = delCustom.getAttribute('data-del-custom-app');
+            state.customApps = (state.customApps || []).filter((c) => c.id !== cid);
+            saveState();
+            renderAppsModal();
+            showToast('アプリを削除しました');
+          }
+        });
+        document.getElementById('customAppForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameEl = document.getElementById('customAppName');
+          const urlEl = document.getElementById('customAppUrl');
+          const name = nameEl.value.trim();
+          const safeUrl = sanitizeLauncherHref(urlEl.value);
+          if (!name || safeUrl === '#') {
+            showToast('有効なURL（https://〜）を入力してください');
+            return;
+          }
+          state.customApps = state.customApps || [];
+          state.customApps.push({
+            id: `capp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            name,
+            url: safeUrl
+          });
+          saveState();
+          nameEl.value = '';
+          urlEl.value = '';
+          renderAppsModal();
+          showToast(`「${name}」を追加しました`);
+        });
 
         // タップゾーン
         document.querySelectorAll('.tap-zone-btn').forEach((btn) => {
