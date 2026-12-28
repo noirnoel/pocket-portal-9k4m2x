@@ -1,13 +1,13 @@
 {
-  "name": "Pandemonium Pocket - マイポータル",
-  "short_name": "マイポータル",
-  "description": "個人利用専用のソシャゲ風スケジュール・ToDo・天気・ニュースポータル",
+  "name": "Celestial Garden - 星詠みマイポータル",
+  "short_name": "星詠みポータル",
+  "description": "空中庭園の星霊と過ごすスケジュール・ToDo・天気・ニュースポータル",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#141115",
-  "theme_color": "#141115",
+  "background_color": "#0C1628",
+  "theme_color": "#0C1628",
   "lang": "ja",
   "icons": [
     {

@@ -4,28 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#141115">
+  <meta name="theme-color" content="#0C1628">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Pandemonium Pocket - マイポータル</title>
+  <title>Celestial Garden - 星詠みマイポータル</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
     :root {
-      --bg-obsidian: #141115;
-      --bg-surface: #221B24;
-      --bg-elevated: #2E2431;
-      --bg-overlay: rgba(20, 17, 21, 0.88);
-      --border-muted: #8F7689;
-      --border-gold: #B99246;
-      --text-ivory: #F7F2EE;
-      --text-sub: #D5C9D2;
-      --accent-crimson: #D64566;
-      --accent-crimson-dark: #9E2A45;
-      --accent-gold: #E8BE63;
-      --accent-emerald: #52CCA3;
+      --bg-deep: #0A1322;
+      --bg-card: #101E36;
+      --bg-elevated: #162846;
+      --bg-glass: rgba(11, 22, 40, 0.84);
+      --bg-sheet: rgba(9, 18, 34, 0.88);
+      --border-muted: #7098C4;
+      --border-gold: #E8C878;
+      --text-primary: #F4F9FF;
+      --text-sub: #C8DAF0;
+      --accent-azure: #74CFF5;
+      --accent-gold: #EACA78;
+      --accent-emerald: #5CE0B8;
+      --accent-rose: #F28BA8;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font-serif: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+      --font-sans: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
     }
 
     * {
@@ -37,9 +40,9 @@
 
     html, body {
       height: 100%;
-      background-color: #0B090C;
-      color: var(--text-ivory);
-      font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+      background-color: #060C16;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
       line-height: 1.5;
       overflow: hidden;
     }
@@ -59,7 +62,15 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* スマホ筐体コンテナ */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    /* スマホ筐体フルスクリーンシェル */
     .app-shell {
       position: relative;
       width: 100%;
@@ -68,118 +79,192 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      background-color: var(--bg-obsidian);
-      border-left: 1px solid #2A212C;
-      border-right: 1px solid #2A212C;
+      background-color: var(--bg-deep);
+      border-left: 1px solid rgba(112, 152, 196, 0.28);
+      border-right: 1px solid rgba(112, 152, 196, 0.28);
+      overflow: hidden;
+      box-shadow: 0 0 48px rgba(0, 0, 0, 0.8);
+    }
+
+    /* 背景フルブリード・キャラクタースチル層 */
+    .sanctuary-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #162B48 0%, #0C172A 100%);
+    }
+
+    .chara-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      transform-origin: center 35%;
+      animation: gentleBreath 5.2s ease-in-out infinite;
+      transition: filter 0.6s ease, transform 0.25s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    @keyframes gentleBreath {
+      0%, 100% { transform: translateY(var(--chara-offset, 0%)) scale(var(--chara-scale, 1)); }
+      50% { transform: translateY(calc(var(--chara-offset, 0%) - 0.5%)) scale(calc(var(--chara-scale, 1) * 1.014)); }
+    }
+
+    .chara-bg-img.is-react {
+      filter: brightness(1.07) saturate(1.06);
+    }
+
+    /* 時間帯ライティングフィルター */
+    .lighting-veil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: background 0.7s ease;
+    }
+
+    .app-shell[data-time="morning"] .lighting-veil {
+      background: linear-gradient(180deg, rgba(140, 220, 255, 0.12) 0%, rgba(12, 24, 44, 0.06) 55%, rgba(9, 18, 34, 0.68) 100%);
+    }
+    .app-shell[data-time="day"] .lighting-veil {
+      background: linear-gradient(180deg, rgba(10, 20, 38, 0.24) 0%, rgba(10, 20, 38, 0.02) 24%, rgba(10, 20, 38, 0.04) 64%, rgba(9, 18, 34, 0.72) 100%);
+    }
+    .app-shell[data-time="evening"] .lighting-veil {
+      background: linear-gradient(180deg, rgba(238, 154, 96, 0.22) 0%, rgba(180, 108, 86, 0.12) 52%, rgba(14, 20, 38, 0.76) 100%);
+    }
+    .app-shell[data-time="night"] .lighting-veil {
+      background: linear-gradient(180deg, rgba(12, 28, 64, 0.46) 0%, rgba(16, 36, 76, 0.28) 55%, rgba(7, 14, 28, 0.82) 100%);
+    }
+    .app-shell[data-time="night"] .chara-bg-img {
+      filter: brightness(0.88) contrast(1.04) saturate(0.95);
+    }
+
+    /* 舞い散る蒼い花びら＆星光パーティクル */
+    .petal-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
       overflow: hidden;
     }
 
-    /* 時間帯別の舞台ライティング（紫ネオンを避け、バーの琥珀・深紅・暁光で表現） */
-    .app-shell[data-time="morning"] {
-      background: radial-gradient(circle at 50% 24%, #3B282E 0%, #1B151C 58%, #141115 100%);
-    }
-    .app-shell[data-time="day"] {
-      background: radial-gradient(circle at 50% 22%, #3A2A24 0%, #1F1820 58%, #141115 100%);
-    }
-    .app-shell[data-time="evening"] {
-      background: radial-gradient(circle at 50% 25%, #43222B 0%, #20161F 60%, #141115 100%);
-    }
-    .app-shell[data-time="night"] {
-      background: radial-gradient(circle at 50% 25%, #2F1D28 0%, #18131A 60%, #120F13 100%);
+    .petal {
+      position: absolute;
+      top: -8%;
+      width: 14px;
+      height: 10px;
+      border-radius: 80% 15% 80% 15%;
+      background: linear-gradient(135deg, rgba(210, 242, 255, 0.88), rgba(100, 192, 245, 0.62));
+      box-shadow: 0 0 8px rgba(130, 212, 255, 0.45);
+      animation: petalFall linear infinite;
     }
 
-    /* 上部ステータスヘッダー */
-    .status-header {
-      padding: calc(var(--safe-top) + 8px) 12px 8px;
-      background: rgba(20, 17, 21, 0.92);
-      border-bottom: 1px solid var(--border-muted);
+    .petal.p1 { left: 14%; animation-duration: 11s; animation-delay: 0s; }
+    .petal.p2 { left: 36%; width: 11px; height: 8px; animation-duration: 14s; animation-delay: -4s; }
+    .petal.p3 { left: 64%; animation-duration: 12.5s; animation-delay: -7s; }
+    .petal.p4 { left: 84%; width: 12px; height: 9px; animation-duration: 15s; animation-delay: -2s; }
+    .petal.mote {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(246, 224, 158, 0.85);
+      box-shadow: 0 0 10px rgba(246, 224, 158, 0.8);
+    }
+    .petal.m1 { left: 24%; animation-duration: 16s; animation-delay: -5s; }
+    .petal.m2 { left: 74%; animation-duration: 13s; animation-delay: -9s; }
+
+    @keyframes petalFall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.85; }
+      85% { opacity: 0.75; }
+      100% { transform: translate3d(-46px, 104dvh, 0) rotate(310deg); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .chara-bg-img, .petal { animation: none !important; }
+    }
+
+    /* 上部フローティングソシャゲHUD */
+    .hud-header {
+      position: relative;
       z-index: 20;
+      padding: calc(var(--safe-top) + 10px) 12px 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .header-top {
+    /* 左上：菱形ランク＆絆EXPプレート */
+    .rank-plate {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 999px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-muted);
+      box-shadow: 0 4px 16px rgba(4, 10, 22, 0.55);
+    }
+
+    .rank-diamond {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .rank-diamond::before {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(135deg, #1A3358, #0D1B32);
+      border: 1.5px solid var(--accent-gold);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px rgba(234, 202, 120, 0.3);
+    }
+
+    .rank-num {
+      position: relative;
+      z-index: 1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .rank-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 112px;
+    }
+
+    .rank-top-line {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .clock-group {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .app-brand-sr {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-    }
-
-    .clock-time {
-      font-size: 1.35rem;
+      font-size: 0.72rem;
       font-weight: 700;
+    }
+
+    .crystal-count {
       color: var(--accent-gold);
-      letter-spacing: 0.03em;
-    }
-
-    .clock-date {
-      font-size: 0.8rem;
-      color: var(--text-sub);
-    }
-
-    .time-chip, .weather-mini-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      min-height: 32px;
-      border-radius: 999px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-muted);
-      font-size: 0.78rem;
-      color: var(--text-ivory);
-    }
-
-    .weather-mini-btn {
-      cursor: pointer;
-    }
-
-    .header-stats {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.78rem;
-    }
-
-    .lv-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: #33241B;
-      border: 1px solid var(--border-gold);
-      color: var(--accent-gold);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .exp-bar-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
     }
 
     .exp-track {
       width: 100%;
-      height: 7px;
-      background: #100D11;
-      border: 1px solid var(--border-muted);
+      height: 6px;
+      background: rgba(6, 13, 25, 0.9);
+      border: 1px solid rgba(112, 152, 196, 0.7);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -187,30 +272,74 @@
     .exp-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent-crimson), var(--accent-gold));
+      background: linear-gradient(90deg, var(--accent-azure), var(--accent-gold));
       transition: width 0.35s ease;
     }
 
-    .exp-label {
+    .rank-sub-line {
       display: flex;
       justify-content: space-between;
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       color: var(--text-sub);
     }
 
-    .token-pill {
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-muted);
-      font-weight: 700;
-      white-space: nowrap;
+    /* 右上：時計・天気・時間帯切替カプセル */
+    .clock-weather-cluster {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
     }
 
-    /* メインコンテンツ領域 */
+    .clock-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-muted);
+      box-shadow: 0 4px 14px rgba(4, 10, 22, 0.5);
+    }
+
+    .clock-time {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
+    }
+
+    .clock-date {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+    }
+
+    .env-btn-row {
+      display: flex;
+      gap: 5px;
+    }
+
+    .hud-mini-pill {
+      min-height: 30px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-muted);
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* メインビュー領域 */
     .main-area {
-      flex: 1;
       position: relative;
+      z-index: 10;
+      flex: 1;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -229,141 +358,79 @@
       flex-direction: column;
     }
 
-    /* ホーム画面（ソシャゲ風ステージ） */
+    /* ホームステージ */
     .home-stage {
       position: relative;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 10px 12px 12px;
+      padding: 6px 12px 10px;
       overflow: hidden;
     }
 
-    /* 脇のイベントバナー風クイックチップ */
-    .side-quick-rail {
+    /* 左サイド縦並びソシャゲアイコンボタン */
+    .side-menu-dock {
       position: relative;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .quick-col {
+      z-index: 12;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      pointer-events: auto;
+      gap: 8px;
+      align-self: flex-start;
     }
 
-    .quick-banner-btn {
-      display: inline-flex;
+    .side-orb-btn {
+      position: relative;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-height: 44px;
-      padding: 6px 11px;
-      border-radius: 10px;
-      background: rgba(34, 27, 36, 0.9);
+      padding: 6px 12px 6px 9px;
+      border-radius: 12px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-muted);
-      color: var(--text-ivory);
-      font-size: 0.8rem;
+      color: var(--text-primary);
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
-      text-align: left;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 14px rgba(4, 10, 22, 0.5);
     }
 
-    .quick-banner-btn.has-notice {
+    .side-orb-btn.has-alert {
       border-color: var(--accent-gold);
-      background: rgba(54, 35, 32, 0.94);
     }
 
-    .notice-dot {
-      display: inline-block;
+    .side-orb-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .orb-badge {
       padding: 1px 6px;
       border-radius: 999px;
       background: var(--accent-gold);
-      color: #141115;
-      font-size: 0.7rem;
+      color: #0A1322;
+      font-size: 0.68rem;
       font-weight: 700;
     }
 
-    /* キャラクター表示エリア */
-    .chara-viewport {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
-      overflow: hidden;
-    }
-
-    .chara-img {
-      max-width: 96%;
-      max-height: 86%;
-      object-fit: contain;
-      transform-origin: center center;
-      transition: transform 0.2s ease;
-      user-select: none;
-      -webkit-user-drag: none;
-      pointer-events: none;
-    }
-
-    .chara-img.is-bounce {
-      animation: charaBounce 0.36s ease;
-    }
-
-    @keyframes charaBounce {
-      0% { filter: brightness(1); }
-      40% { filter: brightness(1.08); }
-      100% { filter: brightness(1); }
-    }
-
-    /* 初期プレースホルダー（オリジナル装飾グラス＆シルエット枠） */
-    .chara-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 18px;
-      max-width: 280px;
-      border-radius: 16px;
-      background: rgba(34, 27, 36, 0.78);
-      border: 1px dashed var(--border-gold);
-      text-align: center;
-      z-index: 6;
-    }
-
-    .chara-placeholder svg {
-      width: 96px;
-      height: 96px;
-    }
-
-    .chara-placeholder-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--accent-gold);
-    }
-
-    .chara-placeholder-desc {
-      font-size: 0.78rem;
-      color: var(--text-sub);
-    }
-
-    /* 3部位タップゾーン（頭・顔・手） */
+    /* 3部位タップ領域（髪飾り・瞳/頬・指先の花びら） */
     .tap-zones {
       position: absolute;
-      top: 56px;
-      bottom: 150px;
-      left: 16%;
-      right: 16%;
+      top: 10px;
+      bottom: 138px;
+      left: 20%;
+      right: 12%;
       display: flex;
       flex-direction: column;
-      z-index: 5;
+      z-index: 6;
     }
 
     .tap-zone-btn {
@@ -373,38 +440,55 @@
       cursor: pointer;
     }
 
-    .tap-effect {
+    .tap-sparkle {
       position: absolute;
       pointer-events: none;
-      z-index: 15;
-      padding: 3px 9px;
+      z-index: 25;
+      padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(34, 27, 36, 0.92);
+      background: rgba(12, 24, 44, 0.9);
       border: 1px solid var(--accent-gold);
       color: var(--accent-gold);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      animation: floatUp 0.9s ease forwards;
+      animation: sparkleFloat 0.95s ease forwards;
     }
 
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, 0); }
-      100% { opacity: 0; transform: translate(-50%, -34px); }
+    @keyframes sparkleFloat {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.92); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(1.04); }
     }
 
-    /* 下部セリフウィンドウ */
-    .dialogue-card {
+    /* ビジュアルノベル風・二重金線セリフウィンドウ */
+    .vn-dialogue-box {
       position: relative;
-      z-index: 10;
+      z-index: 14;
       margin-top: auto;
-      background: rgba(26, 20, 28, 0.94);
-      border: 1px solid var(--border-gold);
-      border-radius: 14px;
-      padding: 12px 14px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-muted);
+      border-radius: 16px;
+      padding: 13px 14px 12px;
+      box-shadow: 0 8px 28px rgba(3, 8, 18, 0.72), inset 0 0 0 1px rgba(234, 202, 120, 0.25);
     }
 
-    .dialogue-header {
+    .vn-dialogue-box::before {
+      content: "❖";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0 8px;
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+      background: #0D1B31;
+      border: 1px solid var(--border-muted);
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .vn-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -412,47 +496,45 @@
       margin-bottom: 6px;
     }
 
-    .speaker-name {
+    .vn-speaker {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 2px 10px;
-      border-radius: 6px;
-      background: #35212B;
-      border: 1px solid var(--accent-crimson);
-      color: var(--text-ivory);
-      font-size: 0.82rem;
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
       font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.05em;
     }
 
-    .dialogue-actions {
+    .vn-actions {
       display: flex;
       gap: 6px;
     }
 
-    .mini-action-btn {
-      min-height: 36px;
-      padding: 4px 10px;
-      border-radius: 8px;
+    .crystal-pill-btn {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 999px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-muted);
-      color: var(--text-ivory);
-      font-size: 0.78rem;
+      color: var(--text-primary);
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .mini-action-btn.primary {
-      background: var(--accent-gold);
-      border-color: var(--accent-gold);
-      color: #141115;
+    .crystal-pill-btn.gold {
+      background: linear-gradient(135deg, #F0D48A, #DFB85C);
+      border-color: #F5DF9E;
+      color: #0A1322;
     }
 
-    .dialogue-text {
-      font-size: 0.92rem;
-      line-height: 1.55;
-      min-height: 2.8em;
-      color: var(--text-ivory);
+    .vn-text {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      min-height: 2.9em;
+      color: var(--text-primary);
     }
 
     .chat-inline-form {
@@ -465,22 +547,29 @@
       display: flex;
     }
 
-    /* サブ画面共通（予定・ToDo・天気ニュース・設定） */
-    .panel-inner {
-      padding: 14px 14px 28px;
+    /* サブタブ画面（庭園が背後に透けるすりガラスシート） */
+    .frosted-sheet {
+      min-height: 100%;
+      padding: 12px 14px 28px;
+      background: var(--bg-sheet);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(234, 202, 120, 0.35);
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
     .section-card {
-      background: var(--bg-surface);
+      background: var(--bg-card);
       border: 1px solid var(--border-muted);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
+      box-shadow: 0 6px 18px rgba(3, 8, 18, 0.45);
     }
 
     .section-title {
+      font-family: var(--font-serif);
       font-size: 1.02rem;
       font-weight: 700;
       color: var(--accent-gold);
@@ -489,13 +578,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-    }
-
-    .sub-heading {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text-ivory);
-      margin-bottom: 8px;
+      letter-spacing: 0.04em;
     }
 
     .field-row {
@@ -516,7 +599,7 @@
     }
 
     label {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
       color: var(--text-sub);
     }
@@ -524,11 +607,11 @@
     .input-box, select.input-box, textarea.input-box {
       width: 100%;
       min-height: 44px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #151117;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: #0B1526;
       border: 1px solid var(--border-muted);
-      color: var(--text-ivory);
+      color: var(--text-primary);
     }
 
     input[type="range"] {
@@ -545,32 +628,32 @@
       gap: 6px;
       min-height: 44px;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border-muted);
       background: var(--bg-elevated);
-      color: var(--text-ivory);
-      font-size: 0.9rem;
+      color: var(--text-primary);
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .btn-gold {
-      background: var(--accent-gold);
-      border-color: var(--accent-gold);
-      color: #141115;
+      background: linear-gradient(135deg, #F0D48A, #DFB85C);
+      border-color: #F5DF9E;
+      color: #0A1322;
     }
 
-    .btn-crimson {
-      background: var(--accent-crimson-dark);
-      border-color: var(--accent-crimson);
-      color: #FFFFFF;
+    .btn-azure {
+      background: var(--accent-azure);
+      border-color: #A3E2FC;
+      color: #0A1322;
     }
 
     .btn-block {
       width: 100%;
     }
 
-    /* リスト要素（予定・クエスト） */
+    /* リスト要素 */
     .item-list {
       list-style: none;
       display: flex;
@@ -584,14 +667,14 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-muted);
     }
 
     .list-item.is-done {
-      opacity: 0.72;
-      border-color: #3A4B44;
+      opacity: 0.74;
+      border-color: #468378;
     }
 
     .item-main {
@@ -600,7 +683,7 @@
     }
 
     .item-title {
-      font-size: 0.92rem;
+      font-size: 0.91rem;
       font-weight: 700;
       word-break: break-word;
     }
@@ -614,19 +697,20 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 3px;
-      font-size: 0.76rem;
+      margin-top: 4px;
+      font-size: 0.75rem;
       color: var(--text-sub);
     }
 
     .tag-badge {
       display: inline-block;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       border: 1px solid var(--border-muted);
-      background: #1B151D;
+      background: #0D182C;
+      font-family: var(--font-sans);
     }
 
     .tag-badge.daily {
@@ -635,8 +719,8 @@
     }
 
     .tag-badge.important {
-      border-color: var(--accent-crimson);
-      color: #FFB8C9;
+      border-color: var(--accent-rose);
+      color: #FFC4D6;
     }
 
     .tag-badge.done-tag {
@@ -648,11 +732,11 @@
       min-width: 44px;
       min-height: 44px;
       padding: 6px 10px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border-muted);
-      background: #1A141C;
-      color: var(--text-ivory);
-      font-size: 0.82rem;
+      background: #0D182C;
+      color: var(--text-primary);
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
@@ -670,21 +754,21 @@
       color: var(--text-sub);
     }
 
-    /* 天気カード＆ニュースタブ */
+    /* 天気＆ニュース */
     .weather-hero {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #18131A;
+      padding: 12px;
+      border-radius: 11px;
+      background: #0C172B;
       border: 1px solid var(--border-muted);
       margin-bottom: 10px;
     }
 
     .weather-temp-main {
-      font-size: 1.75rem;
+      font-size: 1.72rem;
       font-weight: 700;
       color: var(--accent-gold);
     }
@@ -697,11 +781,11 @@
 
     .forecast-cell {
       padding: 8px;
-      border-radius: 8px;
+      border-radius: 9px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-muted);
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
     }
 
     .subtab-bar {
@@ -714,8 +798,8 @@
       flex: 1;
       min-height: 44px;
       padding: 8px 10px;
-      border-radius: 8px;
-      background: #171219;
+      border-radius: 9px;
+      background: #0C172B;
       border: 1px solid var(--border-muted);
       color: var(--text-sub);
       font-weight: 700;
@@ -723,9 +807,9 @@
     }
 
     .subtab-btn.is-selected {
-      background: #35212B;
+      background: #1B355C;
       border-color: var(--accent-gold);
-      color: var(--text-ivory);
+      color: var(--text-primary);
     }
 
     .news-list {
@@ -738,10 +822,10 @@
     .news-link {
       display: block;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-muted);
-      color: var(--text-ivory);
+      color: var(--text-primary);
       text-decoration: none;
     }
 
@@ -750,7 +834,7 @@
     }
 
     .news-title {
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       font-weight: 700;
       margin-bottom: 4px;
     }
@@ -763,7 +847,7 @@
       gap: 8px;
     }
 
-    /* 設定画面の画像スロットグリッド */
+    /* 画像スロットグリッド */
     .slot-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -773,7 +857,7 @@
 
     .slot-box {
       padding: 10px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-muted);
       display: flex;
@@ -784,21 +868,23 @@
     .slot-preview {
       width: 100%;
       height: 88px;
-      border-radius: 6px;
-      background: #141115;
+      border-radius: 7px;
+      background: #0B1526;
       border: 1px dashed var(--border-muted);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-sub);
+      text-align: center;
+      padding: 4px;
     }
 
     .slot-preview img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
     }
 
     .file-input-hidden {
@@ -810,55 +896,75 @@
       color: var(--text-sub);
       line-height: 1.6;
       padding: 10px 12px;
-      border-radius: 8px;
-      background: #171219;
+      border-radius: 10px;
+      background: #0B1526;
       border: 1px solid var(--border-muted);
     }
 
-    /* 下部5タブナビゲーション */
+    /* 下部クリスタルドック・5タブナビゲーション（SVGアイコン統一） */
     .bottom-nav {
+      position: relative;
+      z-index: 20;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      background: #161218;
+      background: rgba(9, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-muted);
       padding-bottom: var(--safe-bottom);
-      z-index: 20;
       flex-shrink: 0;
     }
 
     .nav-btn {
-      min-height: 56px;
+      position: relative;
+      min-height: 58px;
       padding: 6px 2px;
       background: transparent;
       border: none;
-      border-top: 3px solid transparent;
       color: var(--text-sub);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: 0.72rem;
+      gap: 3px;
+      font-size: 0.71rem;
       font-weight: 700;
       cursor: pointer;
     }
 
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .nav-btn.is-active {
       color: var(--accent-gold);
-      border-top-color: var(--accent-gold);
-      background: rgba(232, 190, 99, 0.08);
+      background: radial-gradient(circle at 50% 0%, rgba(234, 202, 120, 0.2), transparent 72%);
     }
 
-    .nav-icon {
-      font-size: 1.15rem;
-      line-height: 1.1;
+    .nav-btn.is-active::before {
+      content: "◆";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.58rem;
+      color: var(--accent-gold);
+      line-height: 1;
     }
 
-    /* ログインボーナス・モーダル */
+    /* 7日間星詠みログインボーナス・モーダル */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: var(--bg-overlay);
+      background: rgba(6, 12, 24, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -873,11 +979,11 @@
     .modal-card {
       width: 100%;
       max-width: 410px;
-      background: var(--bg-surface);
-      border: 2px solid var(--border-gold);
-      border-radius: 16px;
+      background: linear-gradient(180deg, #132542 0%, #0D1A30 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 18px;
       padding: 18px 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
 
     .stamp-grid {
@@ -889,31 +995,33 @@
 
     .stamp-cell {
       padding: 8px 4px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-muted);
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     .stamp-cell.day-7 {
       grid-column: span 2;
       border-color: var(--border-gold);
+      background: linear-gradient(135deg, #1B3358, #142642);
     }
 
     .stamp-cell.is-claimed {
-      background: #35212B;
+      background: #1D3A5F;
       border-color: var(--accent-gold);
       color: var(--accent-gold);
     }
 
     .stamp-cell.is-next {
-      border: 2px solid var(--accent-crimson);
+      border: 2px solid var(--accent-azure);
+      box-shadow: 0 0 12px rgba(116, 207, 245, 0.3);
     }
 
     .stamp-mark {
-      font-size: 1.25rem;
-      margin: 2px 0;
+      font-size: 1.15rem;
+      margin: 3px 0;
     }
 
     /* トースト通知 */
@@ -924,14 +1032,14 @@
       transform: translateX(-50%);
       padding: 8px 16px;
       border-radius: 999px;
-      background: #2E1F28;
+      background: rgba(16, 32, 58, 0.96);
       border: 1px solid var(--accent-gold);
-      color: var(--text-ivory);
-      font-size: 0.84rem;
+      color: var(--text-primary);
+      font-size: 0.83rem;
       font-weight: 700;
       z-index: 80;
       display: none;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
       white-space: nowrap;
     }
 
@@ -940,16 +1048,16 @@
     }
 
     @media print {
-      .bottom-nav, .tap-zones, .modal-backdrop, .toast-bar {
+      .bottom-nav, .tap-zones, .modal-backdrop, .toast-bar, .petal-layer {
         display: none !important;
       }
-      html, body, .app-shell, .main-area, .tab-panel.is-active {
+      html, body, .app-shell, .main-area, .tab-panel.is-active, .frosted-sheet {
         height: auto;
         overflow: visible;
         background: #FFFFFF !important;
         color: #111111 !important;
       }
-      .section-card, .dialogue-card {
+      .section-card, .vn-dialogue-box {
         break-inside: avoid;
         border: 1px solid #333333 !important;
         background: #FFFFFF !important;
@@ -959,97 +1067,124 @@
   </style>
 </head>
 <body>
-  <div class="app-shell" id="appShell" data-time="night">
-    <!-- 上部ステータスヘッダー -->
-    <header class="status-header">
-      <h1 class="app-brand-sr">Pandemonium Pocket マイポータル</h1>
-      <div class="header-top">
-        <div class="clock-group">
-          <span class="clock-time num" id="clockTime">--:--</span>
-          <span class="clock-date num" id="clockDate">--/-- (--)</span>
+  <div class="app-shell" id="appShell" data-time="day">
+    <!-- 背景フルブリード・オリジナルヒロイン「セレス」＆空中温室庭園 -->
+    <div class="sanctuary-backdrop" aria-hidden="true">
+      <img id="charaImage" class="chara-bg-img" src="./character-default.jpg" alt="空中庭園の星霊セレス">
+      <div class="lighting-veil"></div>
+    </div>
+
+    <!-- 舞い散る蒼い花びら＆星光エフェクト -->
+    <div class="petal-layer" aria-hidden="true">
+      <span class="petal p1"></span>
+      <span class="petal p2"></span>
+      <span class="petal p3"></span>
+      <span class="petal p4"></span>
+      <span class="petal mote m1"></span>
+      <span class="petal mote m2"></span>
+    </div>
+
+    <!-- 上部フローティングソシャゲHUD -->
+    <header class="hud-header">
+      <h1 class="sr-only">Celestial Garden 星詠みマイポータル</h1>
+
+      <!-- 左上：菱形ランク＆絆ゲージ -->
+      <div class="rank-plate">
+        <div class="rank-diamond" aria-hidden="true">
+          <span class="rank-num num" id="lvDiamondNum">1</span>
         </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span class="time-chip" id="timePeriodChip">バータイム</span>
-          <button type="button" class="weather-mini-btn num" id="headerWeatherBtn" aria-label="天気とニュースを開く">
+        <div class="rank-meta">
+          <div class="rank-top-line num">
+            <span id="lvBadge">絆 Lv.1</span>
+            <span class="crystal-count" id="tokenBadge" title="集めた星結晶">✦ 0</span>
+          </div>
+          <div class="exp-track" role="progressbar" aria-label="絆ランク経験値" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="expProgressbar">
+            <div class="exp-fill" id="expFill"></div>
+          </div>
+          <div class="rank-sub-line num">
+            <span id="streakLabel">連続 1日</span>
+            <span id="expText">0/100</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上：時計・天気・時間帯切替 -->
+      <div class="clock-weather-cluster">
+        <div class="clock-pill num">
+          <span class="clock-time" id="clockTime">--:--</span>
+          <span class="clock-date" id="clockDate">--/--</span>
+        </div>
+        <div class="env-btn-row">
+          <button type="button" class="hud-mini-pill" id="cycleTimeModeBtn" aria-label="時間帯ライティングを切り替える">
+            <span id="timePeriodChip">陽だまり</span>
+          </button>
+          <button type="button" class="hud-mini-pill num" id="headerWeatherBtn" aria-label="天気とニュースを開く">
             <span id="miniWeatherText">天気 --℃</span>
           </button>
         </div>
       </div>
-      <div class="header-stats">
-        <span class="lv-badge num" id="lvBadge">親愛 Lv.1</span>
-        <div class="exp-bar-wrap">
-          <div class="exp-track" role="progressbar" aria-label="親愛度経験値" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="expProgressbar">
-            <div class="exp-fill" id="expFill"></div>
-          </div>
-          <div class="exp-label num">
-            <span id="streakLabel">連続 1日</span>
-            <span id="expText">0 / 100 EXP</span>
-          </div>
-        </div>
-        <span class="token-pill num" id="tokenBadge" title="獲得した乾杯グラス数">乾杯 0杯</span>
-      </div>
     </header>
 
-    <!-- メイン画面切り替え領域 -->
+    <!-- メインコンテンツ切り替え領域 -->
     <main class="main-area">
-      <!-- 1. ホーム画面 -->
+      <!-- 1. ホーム画面（空中庭園ステージ） -->
       <section class="tab-panel is-active" id="panel-home" aria-label="ホーム画面">
         <div class="home-stage">
-          <!-- 左右クイックバナー -->
-          <div class="side-quick-rail">
-            <div class="quick-col">
-              <button type="button" class="quick-banner-btn" id="openLoginBonusBtn">
-                <span>ログボ</span>
-                <span class="notice-dot" id="loginBonusNotice">受取可</span>
-              </button>
-              <button type="button" class="quick-banner-btn num" id="quickScheduleBtn">
-                <span id="quickScheduleText">今日の予定 0件</span>
-              </button>
-            </div>
-            <div class="quick-col" style="align-items:flex-end;">
-              <button type="button" class="quick-banner-btn num" id="quickQuestBtn">
-                <span id="quickQuestText">残りToDo 0件</span>
-              </button>
-            </div>
+          <!-- 左端ソシャゲ縦メニュー -->
+          <div class="side-menu-dock">
+            <button type="button" class="side-orb-btn" id="openLoginBonusBtn">
+              <span class="side-orb-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/>
+                </svg>
+              </span>
+              <span>星詠みログボ</span>
+              <span class="orb-badge" id="loginBonusNotice">NEW</span>
+            </button>
+
+            <button type="button" class="side-orb-btn num" id="quickScheduleBtn">
+              <span class="side-orb-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <rect x="3" y="5" width="18" height="16" rx="3"/>
+                  <line x1="8" y1="3" x2="8" y2="7"/>
+                  <line x1="16" y1="3" x2="16" y2="7"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </span>
+              <span id="quickScheduleText">予定 0</span>
+            </button>
+
+            <button type="button" class="side-orb-btn num" id="quickQuestBtn">
+              <span class="side-orb-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <path d="M9 11l3 3L22 4"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+              </span>
+              <span id="quickQuestText">ToDo 0</span>
+            </button>
           </div>
 
-          <!-- キャラクター表示ステージ -->
-          <div class="chara-viewport" id="charaViewport">
-            <img id="charaImage" class="chara-img" alt="キャラクター立ち絵" style="display:none;">
-            <div id="charaPlaceholder" class="chara-placeholder">
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <circle cx="60" cy="60" r="54" fill="#18131A" stroke="#E8BE63" stroke-width="2"/>
-                <path d="M36 42 L84 42 L64 70 L64 92 L76 92 L76 97 L44 97 L44 92 L56 92 L56 70 Z" fill="none" stroke="#E8BE63" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M43 50 L77 50 L62 69 L58 69 Z" fill="#D64566"/>
-                <circle cx="84" cy="30" r="9" fill="#E8BE63"/>
-                <circle cx="88" cy="27" r="8" fill="#18131A"/>
-              </svg>
-              <p class="chara-placeholder-title">立ち絵をスマホからセット</p>
-              <p class="chara-placeholder-desc">選んだ画像はスマホ端末内にのみ保存され、外部へ送信されません。</p>
-              <button type="button" class="btn btn-gold" id="placeholderSetImgBtn">アルバムから画像を選ぶ</button>
-            </div>
-          </div>
-
-          <!-- 3部位タップ判定（頭・顔・手） -->
+          <!-- 3部位タップ領域（髪飾り・瞳/頬・指先の花びら） -->
           <div class="tap-zones" id="tapZones" aria-label="キャラクターふれあい領域">
-            <button type="button" class="tap-zone-btn" data-zone="head" aria-label="頭・角をタップ"></button>
-            <button type="button" class="tap-zone-btn" data-zone="face" aria-label="顔・鈴をタップ"></button>
-            <button type="button" class="tap-zone-btn" data-zone="hand" aria-label="手・グラスをタップ"></button>
+            <button type="button" class="tap-zone-btn" data-zone="head" aria-label="結晶の髪飾り・頭をタップ"></button>
+            <button type="button" class="tap-zone-btn" data-zone="face" aria-label="瞳・頬をタップ"></button>
+            <button type="button" class="tap-zone-btn" data-zone="hand" aria-label="指先の花びらをタップ"></button>
           </div>
 
-          <!-- セリフ＆会話ボックス -->
-          <div class="dialogue-card">
-            <div class="dialogue-header">
-              <span class="speaker-name" id="speakerNameLabel">ファム・スール</span>
-              <div class="dialogue-actions">
-                <button type="button" class="mini-action-btn" id="nextLineBtn">別のセリフ</button>
-                <button type="button" class="mini-action-btn primary" id="toggleChatBtn">話しかける</button>
+          <!-- 下部ビジュアルノベル風セリフボックス -->
+          <div class="vn-dialogue-box">
+            <div class="vn-header">
+              <span class="vn-speaker">◆ <span id="speakerNameLabel">セレス</span></span>
+              <div class="vn-actions">
+                <button type="button" class="crystal-pill-btn" id="nextLineBtn">台詞</button>
+                <button type="button" class="crystal-pill-btn gold" id="toggleChatBtn">✦ 話しかける</button>
               </div>
             </div>
-            <p class="dialogue-text" id="dialogueText">ようこそ地獄のバーへ、ダーリン。今日も乾杯の準備はできてる？</p>
+            <p class="vn-text" id="dialogueText">木漏れ日が心地いいね、マスター。ほら……青い花びらが、あなたのところにも舞い降りてきたよ。</p>
             <form class="chat-inline-form" id="chatInlineForm">
-              <label for="chatInput" class="app-brand-sr">キャラクターへのメッセージ</label>
-              <input type="text" id="chatInput" class="input-box" placeholder="ひとこと話しかける..." maxlength="200">
+              <label for="chatInput" class="sr-only">キャラクターへのメッセージ</label>
+              <input type="text" id="chatInput" class="input-box" placeholder="セレスに話しかける..." maxlength="200">
               <button type="submit" class="btn btn-gold" id="chatSendBtn">送信</button>
             </form>
           </div>
@@ -1058,9 +1193,9 @@
 
       <!-- 2. 予定（スケジュール）画面 -->
       <section class="tab-panel" id="panel-schedule" aria-label="予定管理">
-        <div class="panel-inner">
+        <div class="frosted-sheet">
           <div class="section-card">
-            <h2 class="section-title">予定を追加</h2>
+            <h2 class="section-title"><span>◆ 予定の星暦を記す</span></h2>
             <form id="scheduleForm">
               <div class="field-row-inline">
                 <div>
@@ -1074,15 +1209,15 @@
               </div>
               <div class="field-row">
                 <label for="schedTitle">予定の内容</label>
-                <input type="text" id="schedTitle" class="input-box" placeholder="例：通院、飲み会、更新手続き" maxlength="80" required>
+                <input type="text" id="schedTitle" class="input-box" placeholder="例：外出、打ち合わせ、更新手続き" maxlength="80" required>
               </div>
-              <button type="submit" class="btn btn-gold btn-block">予定を登録する</button>
+              <button type="submit" class="btn btn-gold btn-block">予定を星暦に登録する</button>
             </form>
           </div>
 
           <div class="section-card">
             <h2 class="section-title">
-              <span>今日・今後の予定</span>
+              <span>◆ 今日・今後の予定</span>
               <span class="tag-badge num" id="scheduleCountBadge">0件</span>
             </h2>
             <ul class="item-list" id="scheduleList"></ul>
@@ -1092,9 +1227,9 @@
 
       <!-- 3. ToDo（クエスト）画面 -->
       <section class="tab-panel" id="panel-quests" aria-label="ToDoクエスト管理">
-        <div class="panel-inner">
+        <div class="frosted-sheet">
           <div class="section-card">
-            <h2 class="section-title">ToDo（クエスト）を追加</h2>
+            <h2 class="section-title"><span>◆ 依頼クエストを追加</span></h2>
             <form id="questForm">
               <div class="field-row">
                 <label for="questTitle">やること</label>
@@ -1122,8 +1257,8 @@
 
           <div class="section-card">
             <div class="section-title">
-              <h2>クエスト一覧</h2>
-              <button type="button" class="mini-action-btn" id="clearDoneQuestsBtn">完了した単発を整理</button>
+              <h2>◆ クエスト一覧</h2>
+              <button type="button" class="crystal-pill-btn" id="clearDoneQuestsBtn">完了した単発を整理</button>
             </div>
             <ul class="item-list" id="questList"></ul>
           </div>
@@ -1132,12 +1267,11 @@
 
       <!-- 4. 天気・ニュース（AI／総合）画面 -->
       <section class="tab-panel" id="panel-news" aria-label="天気とニュース">
-        <div class="panel-inner">
-          <!-- 天気セクション -->
+        <div class="frosted-sheet">
           <div class="section-card">
             <div class="section-title">
-              <h2>リアルタイム天気</h2>
-              <button type="button" class="mini-action-btn" id="refreshWeatherBtn">再取得</button>
+              <h2>◆ 空模様の観測（天気）</h2>
+              <button type="button" class="crystal-pill-btn" id="refreshWeatherBtn">再取得</button>
             </div>
             <div class="field-row-inline">
               <div>
@@ -1174,11 +1308,10 @@
             <div class="forecast-grid num" id="forecastGrid"></div>
           </div>
 
-          <!-- ニュースセクション -->
           <div class="section-card">
             <div class="section-title">
-              <h2>最新ニュースボード</h2>
-              <button type="button" class="mini-action-btn" id="refreshNewsBtn">更新</button>
+              <h2>◆ 外界の便り（ニュース）</h2>
+              <button type="button" class="crystal-pill-btn" id="refreshNewsBtn">更新</button>
             </div>
             <div class="subtab-bar" role="tablist" aria-label="ニュースジャンル切り替え">
               <button type="button" role="tab" class="subtab-btn is-selected" id="newsTabAi" data-news-cat="ai" aria-selected="true">AIニュース</button>
@@ -1195,28 +1328,26 @@
 
       <!-- 5. 設定・キャラ管理画面 -->
       <section class="tab-panel" id="panel-settings" aria-label="設定とキャラクター管理">
-        <div class="panel-inner">
-          <!-- ホーム画面インストール案内 -->
+        <div class="frosted-sheet">
           <div class="section-card" id="pwaInstallCard" style="display:none;">
-            <h2 class="section-title">スマホのホーム画面に追加</h2>
-            <p style="font-size:0.82rem; color:var(--text-sub); margin-bottom:10px;">ワンタップでAndroidのホーム画面へ追加し、全画面アプリとして起動できます。</p>
+            <h2 class="section-title"><span>◆ スマホのホーム画面に追加</span></h2>
+            <p style="font-size:0.82rem; color:var(--text-sub); margin-bottom:10px;">ワンタップでAndroidのホーム画面へ追加し、全画面ソシャゲとして起動できます。</p>
             <button type="button" class="btn btn-gold btn-block" id="pwaInstallBtn">ホーム画面にインストール</button>
           </div>
 
-          <!-- 立ち絵画像管理（IndexedDB） -->
           <div class="section-card">
-            <h2 class="section-title">キャラクター立ち絵設定</h2>
+            <h2 class="section-title"><span>◆ キャラクタービジュアル設定</span></h2>
             <p style="font-size:0.78rem; color:var(--text-sub); margin-bottom:10px;">
-              「基本（共通）」の1枚を登録するだけで全時間帯に表示されます。朝・夜・タップ反応用の差分も任意で追加できます（すべてスマホ本体内にのみ保存）。
+              標準でオリジナル星霊「セレス」のイラストが内蔵されています。お好みでスマホ内の別画像や時間帯差分へ差し替えることも可能です（すべて端末内のみ保存）。
             </p>
             <div class="slot-grid">
               <div class="slot-box">
-                <strong style="font-size:0.8rem;">1. 基本（昼・共通）</strong>
-                <div class="slot-preview" id="preview-slot_base">未設定</div>
+                <strong style="font-size:0.8rem;">1. 基本（標準：セレス）</strong>
+                <div class="slot-preview" id="preview-slot_base">標準イラスト使用中</div>
                 <input type="file" accept="image/*" class="file-input-hidden" id="file-slot_base" data-slot="slot_base">
                 <div style="display:flex; gap:4px;">
-                  <button type="button" class="mini-action-btn primary" style="flex:1;" data-pick="slot_base">選択</button>
-                  <button type="button" class="mini-action-btn" data-clear="slot_base">消去</button>
+                  <button type="button" class="crystal-pill-btn gold" style="flex:1;" data-pick="slot_base">変更</button>
+                  <button type="button" class="crystal-pill-btn" data-clear="slot_base">標準に戻す</button>
                 </div>
               </div>
               <div class="slot-box">
@@ -1224,8 +1355,8 @@
                 <div class="slot-preview" id="preview-slot_morning">基本を使用</div>
                 <input type="file" accept="image/*" class="file-input-hidden" id="file-slot_morning" data-slot="slot_morning">
                 <div style="display:flex; gap:4px;">
-                  <button type="button" class="mini-action-btn" style="flex:1;" data-pick="slot_morning">選択</button>
-                  <button type="button" class="mini-action-btn" data-clear="slot_morning">消去</button>
+                  <button type="button" class="crystal-pill-btn" style="flex:1;" data-pick="slot_morning">選択</button>
+                  <button type="button" class="crystal-pill-btn" data-clear="slot_morning">消去</button>
                 </div>
               </div>
               <div class="slot-box">
@@ -1233,8 +1364,8 @@
                 <div class="slot-preview" id="preview-slot_night">基本を使用</div>
                 <input type="file" accept="image/*" class="file-input-hidden" id="file-slot_night" data-slot="slot_night">
                 <div style="display:flex; gap:4px;">
-                  <button type="button" class="mini-action-btn" style="flex:1;" data-pick="slot_night">選択</button>
-                  <button type="button" class="mini-action-btn" data-clear="slot_night">消去</button>
+                  <button type="button" class="crystal-pill-btn" style="flex:1;" data-pick="slot_night">選択</button>
+                  <button type="button" class="crystal-pill-btn" data-clear="slot_night">消去</button>
                 </div>
               </div>
               <div class="slot-box">
@@ -1242,43 +1373,41 @@
                 <div class="slot-preview" id="preview-slot_tap">基本を使用</div>
                 <input type="file" accept="image/*" class="file-input-hidden" id="file-slot_tap" data-slot="slot_tap">
                 <div style="display:flex; gap:4px;">
-                  <button type="button" class="mini-action-btn" style="flex:1;" data-pick="slot_tap">選択</button>
-                  <button type="button" class="mini-action-btn" data-clear="slot_tap">消去</button>
+                  <button type="button" class="crystal-pill-btn" style="flex:1;" data-pick="slot_tap">選択</button>
+                  <button type="button" class="crystal-pill-btn" data-clear="slot_tap">消去</button>
                 </div>
               </div>
             </div>
 
             <div class="field-row">
-              <label for="charaScaleRange">立ち絵の拡大率：<span class="num" id="charaScaleVal">100</span>%</label>
-              <input type="range" id="charaScaleRange" min="60" max="180" step="5" value="100">
+              <label for="charaScaleRange">表示ズーム：<span class="num" id="charaScaleVal">100</span>%</label>
+              <input type="range" id="charaScaleRange" min="80" max="150" step="2" value="100">
             </div>
             <div class="field-row">
-              <label for="charaOffsetRange">立ち絵の上下位置：<span class="num" id="charaOffsetVal">0</span>%</label>
-              <input type="range" id="charaOffsetRange" min="-35" max="35" step="1" value="0">
+              <label for="charaOffsetRange">上下位置調整：<span class="num" id="charaOffsetVal">0</span>%</label>
+              <input type="range" id="charaOffsetRange" min="-25" max="25" step="1" value="0">
             </div>
           </div>
 
-          <!-- 名前・呼び名カスタム -->
           <div class="section-card">
-            <h2 class="section-title">名前・呼びかけ設定</h2>
+            <h2 class="section-title"><span>◆ 名前・呼びかけ設定</span></h2>
             <div class="field-row-inline">
               <div>
-                <label for="charaNameInput">キャラ表示名</label>
-                <input type="text" id="charaNameInput" class="input-box" maxlength="30" value="ファム・スール">
+                <label for="charaNameInput">キャラクター名</label>
+                <input type="text" id="charaNameInput" class="input-box" maxlength="30" value="セレス">
               </div>
               <div>
                 <label for="playerNameInput">あなたの呼び名</label>
-                <input type="text" id="playerNameInput" class="input-box" maxlength="30" value="ダーリン">
+                <input type="text" id="playerNameInput" class="input-box" maxlength="30" value="マスター">
               </div>
             </div>
             <button type="button" class="btn btn-block" id="saveProfileBtn">名前設定を保存</button>
           </div>
 
-          <!-- Gemini API 任意連携 -->
           <div class="section-card">
-            <h2 class="section-title">Gemini API 連携（任意）</h2>
+            <h2 class="section-title"><span>◆ Gemini API 連携（任意）</span></h2>
             <p style="font-size:0.78rem; color:var(--text-sub); margin-bottom:10px;">
-              未設定でも固定セリフで全機能が使えます。Google AI Studio のAPIキーを入力すると「話しかける」で自由なAI会話が楽しめます（キーはこの端末内にのみ保存されます）。
+              未設定でも豊富な固定セリフで全機能が使えます。Google AI Studio のAPIキーを入力すると「話しかける」で自由なAI対話が楽しめます（キーはこの端末内にのみ保存）。
             </p>
             <div class="field-row">
               <label for="geminiKeyInput">Gemini API キー</label>
@@ -1294,7 +1423,7 @@
             </div>
             <div class="field-row" style="flex-direction:row; align-items:center; gap:10px; min-height:36px;">
               <input type="checkbox" id="shareContextCheck" style="width:24px; height:24px; flex-shrink:0;">
-              <label for="shareContextCheck" style="color:var(--text-ivory); font-weight:400;">AI会話時に今日の予定件数・ToDo状況を参照させる</label>
+              <label for="shareContextCheck" style="color:var(--text-primary); font-weight:400;">AI会話時に今日の予定件数・ToDo状況を参照させる</label>
             </div>
             <div style="display:flex; gap:8px;">
               <button type="button" class="btn btn-gold" style="flex:1;" id="saveApiBtn">保存して接続テスト</button>
@@ -1303,9 +1432,8 @@
             <p style="font-size:0.78rem; color:var(--text-sub); margin-top:8px;" id="apiTestStatus"></p>
           </div>
 
-          <!-- データバックアップ -->
           <div class="section-card">
-            <h2 class="section-title">データ控え（書き出し・復元）</h2>
+            <h2 class="section-title"><span>◆ データ控え（書き出し・復元）</span></h2>
             <div style="display:flex; gap:8px;">
               <button type="button" class="btn" style="flex:1;" id="exportDataBtn">JSON書き出し</button>
               <button type="button" class="btn" style="flex:1;" id="importDataBtn">JSON読み込み</button>
@@ -1313,47 +1441,62 @@
             </div>
           </div>
 
-          <!-- 非公式ファンツール表記 -->
           <div class="disclaimer-box">
-            <strong>【非公式・個人利用専用ファンツール】</strong><br>
-            本アプリは個人がスマートフォン上でスケジュール・生活管理を楽しむために作成した非公式ポータルであり、原作ゲーム開発元・パブリッシャー各社とは一切関係ありません。登録した画像・予定・APIキーはお使いの端末ブラウザ内にのみ保存されます。
+            <strong>【オリジナルキャラクター内蔵・個人用マイポータル】</strong><br>
+            標準搭載イラスト「空中庭園の星霊・セレス」は本アプリ専用のオリジナル制作ビジュアルです。予定・ToDo・追加画像・APIキーはすべてお使いのスマートフォン端末内にのみ保存されます。
           </div>
         </div>
       </section>
     </main>
 
-    <!-- 下部5タブナビゲーション -->
+    <!-- 下部クリスタルドック・5タブナビゲーション（カスタムSVGラインアイコン統一） -->
     <nav class="bottom-nav" aria-label="メインメニュー">
       <button type="button" class="nav-btn is-active" data-tab="home" aria-current="page">
-        <span class="nav-icon" aria-hidden="true">🍸</span>
-        <span>ホーム</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,2 14.8,9.2 22,12 14.8,14.8 12,22 9.2,14.8 2,12 9.2,9.2"/>
+        </svg>
+        <span>庭園</span>
       </button>
       <button type="button" class="nav-btn" data-tab="schedule">
-        <span class="nav-icon" aria-hidden="true">📅</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="16" rx="2.5"/>
+          <line x1="8" y1="3" x2="8" y2="7"/>
+          <line x1="16" y1="3" x2="16" y2="7"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
         <span>予定</span>
       </button>
       <button type="button" class="nav-btn" data-tab="quests">
-        <span class="nav-icon" aria-hidden="true">⚔️</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l2.2 4.6L19 8.3l-3.5 3.4.8 4.8L12 14.2 7.7 16.5l.8-4.8L5 8.3l4.8-.7z"/>
+          <line x1="6" y1="20" x2="18" y2="20"/>
+        </svg>
         <span>ToDo</span>
       </button>
       <button type="button" class="nav-btn" data-tab="news">
-        <span class="nav-icon" aria-hidden="true">📰</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <polygon points="15.5,8.5 13.5,13.5 8.5,15.5 10.5,10.5"/>
+        </svg>
         <span>天気・情報</span>
       </button>
       <button type="button" class="nav-btn" data-tab="settings">
-        <span class="nav-icon" aria-hidden="true">⚙️</span>
-        <span>設定</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>調律</span>
       </button>
     </nav>
 
-    <!-- 7日間ログインボーナスモーダル -->
+    <!-- 7日間星詠みログインボーナスモーダル -->
     <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
       <div class="modal-card">
-        <h2 class="section-title" id="loginModalTitle">パンデモニウム・ログインボーナス</h2>
-        <p style="font-size:0.84rem; color:var(--text-sub);" id="loginModalMessage">今日も会いに来てくれたんだね。さあ、特別な1杯を受け取って。</p>
+        <h2 class="section-title" id="loginModalTitle"><span>◆ 星詠みのログインボーナス</span></h2>
+        <p style="font-size:0.84rem; color:var(--text-sub);" id="loginModalMessage">今日も空中庭園へ来てくれたんだね。星露の結晶を受け取って。</p>
         <div class="stamp-grid num" id="stampGrid"></div>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="btn btn-gold" style="flex:1;" id="claimBonusBtn">今日の1杯を受け取る</button>
+          <button type="button" class="btn btn-gold" style="flex:1;" id="claimBonusBtn">今日の星結晶を受け取る</button>
           <button type="button" class="btn" id="closeLoginModalBtn">閉じる</button>
         </div>
       </div>
@@ -1371,8 +1514,8 @@
       const API_KEY_STORAGE = 'pandemonium_pocket_gemini_key_v1';
       const DB_NAME = 'PandemoniumPocketDB';
       const STORE_NAME = 'characterImages';
+      const DEFAULT_CHARA_SRC = './character-default.jpg';
 
-      // 日付文字列 YYYY-MM-DD（ローカル時刻基準）
       function getLocalTodayStr(dateObj = new Date()) {
         const y = dateObj.getFullYear();
         const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1390,19 +1533,21 @@
       }
 
       const defaultState = {
-        charaName: 'ファム・スール',
-        playerName: 'ダーリン',
+        themeVersion: 2,
+        charaName: 'セレス',
+        playerName: 'マスター',
         level: 1,
         exp: 0,
         tokens: 0,
         streak: 0,
-        cycleDay: 0, // 0..7
+        cycleDay: 0,
         lastClaimDate: '',
         lastDailyResetDate: getLocalTodayStr(),
         tapExpDate: getLocalTodayStr(),
         tapExpCount: 0,
         charaScale: 100,
         charaOffsetY: 0,
+        timeModeOverride: 'auto', // auto | morning | day | evening | night
         cityValue: '35.6895,139.6917,東京',
         customLat: null,
         customLon: null,
@@ -1411,8 +1556,8 @@
         shareContext: false,
         schedules: [],
         quests: [
-          { id: 'q_init_1', title: '今日の予定と天気をチェックする', kind: 'daily', priority: 'normal', done: false },
-          { id: 'q_init_2', title: '水分補給をして一息つく', kind: 'daily', priority: 'normal', done: false }
+          { id: 'q_init_1', title: '今日の予定と空模様を確かめる', kind: 'daily', priority: 'normal', done: false },
+          { id: 'q_init_2', title: '深呼吸をして少し休む', kind: 'daily', priority: 'normal', done: false }
         ]
       };
 
@@ -1421,12 +1566,19 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return structuredClone(defaultState);
           const parsed = JSON.parse(raw);
-          return {
+          const merged = {
             ...structuredClone(defaultState),
             ...parsed,
             schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
             quests: Array.isArray(parsed.quests) ? parsed.quests : structuredClone(defaultState.quests)
           };
+          // v1旧デフォルト名からの自動移行
+          if (!parsed.themeVersion || parsed.themeVersion < 2) {
+            if (merged.charaName === 'ファム・スール') merged.charaName = 'セレス';
+            if (merged.playerName === 'ダーリン') merged.playerName = 'マスター';
+            merged.themeVersion = 2;
+          }
+          return merged;
         } catch {
           return structuredClone(defaultState);
         }
@@ -1437,6 +1589,8 @@
       }
 
       let state = loadState();
+      saveState();
+
       let imageCache = {
         slot_base: null,
         slot_morning: null,
@@ -1450,7 +1604,6 @@
       let deferredInstallPrompt = null;
       let lastObservedDate = getLocalTodayStr();
 
-      // デイリークエストの日付リセット判定
       function checkDailyQuestReset() {
         const today = getLocalTodayStr();
         if (state.lastDailyResetDate !== today) {
@@ -1466,7 +1619,6 @@
         return false;
       }
 
-      // 常駐・復帰時の日付跨ぎ検知と画面一括更新
       function handleDayRolloverIfNeeded() {
         const today = getLocalTodayStr();
         const didReset = checkDailyQuestReset();
@@ -1479,17 +1631,15 @@
         }
       }
 
-      // トースト表示
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById('toastBar');
         el.textContent = msg;
         el.classList.add('is-visible');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2400);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2500);
       }
 
-      // 経験値加算＆レベルアップ
       function gainExp(amount, tokenAdd = 0, reason = '') {
         state.exp += amount;
         state.tokens += tokenAdd;
@@ -1502,31 +1652,39 @@
         saveState();
         renderHeaderStats();
         if (leveledUp) {
-          showToast(`親愛度ランクUP! Lv.${state.level} になった！`);
-          setDialogue(`ふふっ、親愛度が Lv.${state.level} に上がったよ、${state.playerName}。もっと私に夢中になってもいいんだよ？`);
+          showToast(`✦ 絆ランクUP! Lv.${state.level} に昇格しました`);
+          setDialogue(`あたたかい光が満ちていく……絆ランクが Lv.${state.level} になったよ、${state.playerName}。これからもそばにいさせてね。`);
         } else if (reason) {
-          showToast(`${reason} (+${amount} EXP${tokenAdd ? ` / 乾杯+${tokenAdd}` : ''})`);
+          showToast(`${reason} (+${amount} EXP${tokenAdd ? ` / ✦+${tokenAdd}` : ''})`);
         }
       }
 
-      // 時間帯判定
-      function getTimePeriod(hour = new Date().getHours()) {
-        if (hour >= 5 && hour < 11) return { key: 'morning', label: 'モーニング' };
-        if (hour >= 11 && hour < 17) return { key: 'day', label: 'デイタイム' };
-        if (hour >= 17 && hour < 21) return { key: 'evening', label: 'トワイライト' };
-        return { key: 'night', label: 'バータイム' };
+      const PERIOD_LABELS = {
+        morning: '朝霧の庭',
+        day: '陽だまり',
+        evening: '黄昏の光',
+        night: '星夜の庭'
+      };
+
+      function getEffectiveTimePeriod(hour = new Date().getHours()) {
+        if (state.timeModeOverride && state.timeModeOverride !== 'auto' && PERIOD_LABELS[state.timeModeOverride]) {
+          return { key: state.timeModeOverride, label: `${PERIOD_LABELS[state.timeModeOverride]}・固定` };
+        }
+        if (hour >= 5 && hour < 11) return { key: 'morning', label: PERIOD_LABELS.morning };
+        if (hour >= 11 && hour < 17) return { key: 'day', label: PERIOD_LABELS.day };
+        if (hour >= 17 && hour < 20) return { key: 'evening', label: PERIOD_LABELS.evening };
+        return { key: 'night', label: PERIOD_LABELS.night };
       }
 
-      // 時計＆ステータス描画
       function updateClockAndTheme() {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         const days = ['日', '月', '火', '水', '木', '金', '土'];
         document.getElementById('clockTime').textContent = `${hh}:${mm}`;
-        document.getElementById('clockDate').textContent = `${now.getMonth() + 1}/${now.getDate()} (${days[now.getDay()]})`;
+        document.getElementById('clockDate').textContent = `${now.getMonth() + 1}/${now.getDate()}(${days[now.getDay()]})`;
 
-        const period = getTimePeriod(now.getHours());
+        const period = getEffectiveTimePeriod(now.getHours());
         const shell = document.getElementById('appShell');
         const prevPeriod = shell.getAttribute('data-time');
         shell.setAttribute('data-time', period.key);
@@ -1540,12 +1698,13 @@
       function renderHeaderStats() {
         const needed = state.level * 100;
         const pct = Math.min(100, Math.round((state.exp / needed) * 100));
-        document.getElementById('lvBadge').textContent = `親愛 Lv.${state.level}`;
+        document.getElementById('lvDiamondNum').textContent = String(state.level);
+        document.getElementById('lvBadge').textContent = `絆 Lv.${state.level}`;
         document.getElementById('expFill').style.width = `${pct}%`;
         document.getElementById('expProgressbar').setAttribute('aria-valuenow', String(pct));
-        document.getElementById('expText').textContent = `${state.exp} / ${needed} EXP`;
+        document.getElementById('expText').textContent = `${state.exp}/${needed}`;
         document.getElementById('streakLabel').textContent = `連続 ${Math.max(1, state.streak)}日`;
-        document.getElementById('tokenBadge').textContent = `乾杯 ${state.tokens}杯`;
+        document.getElementById('tokenBadge').textContent = `✦ ${state.tokens}`;
         document.getElementById('speakerNameLabel').textContent = state.charaName;
 
         const today = getLocalTodayStr();
@@ -1553,49 +1712,49 @@
         const noticeEl = document.getElementById('loginBonusNotice');
         const bonusBtn = document.getElementById('openLoginBonusBtn');
         if (unclaimed) {
-          noticeEl.textContent = '受取可';
+          noticeEl.textContent = 'NEW';
           noticeEl.style.display = 'inline-block';
-          bonusBtn.classList.add('has-notice');
+          bonusBtn.classList.add('has-alert');
         } else {
           noticeEl.style.display = 'none';
-          bonusBtn.classList.remove('has-notice');
+          bonusBtn.classList.remove('has-alert');
         }
 
         const todaySchedules = state.schedules.filter((s) => s.date === today);
         const remainQuests = state.quests.filter((q) => !q.done);
-        document.getElementById('quickScheduleText').textContent = `今日の予定 ${todaySchedules.length}件`;
-        document.getElementById('quickQuestText').textContent = `残りToDo ${remainQuests.length}件`;
+        document.getElementById('quickScheduleText').textContent = `予定 ${todaySchedules.length}`;
+        document.getElementById('quickQuestText').textContent = `ToDo ${remainQuests.length}`;
       }
 
-      // 状況連動の固定セリフ生成（APIなしでも豊かな反応）
+      // 星霊セレスの世界観セリフ生成
       function pickContextualDialogue(trigger = 'auto') {
         const p = state.playerName;
         const today = getLocalTodayStr();
         const todayScheds = state.schedules.filter((s) => s.date === today);
         const remainQuests = state.quests.filter((q) => !q.done);
-        const period = getTimePeriod().key;
+        const period = getEffectiveTimePeriod().key;
 
         if (trigger === 'head') {
           const lines = [
-            `あっ…角のあたりを撫でるのは反則だよ、${p}。くすぐったいじゃない。`,
-            `ふふ、そんなに優しく撫でられたら、今日は帰してあげなくなるよ？`,
-            `こら、髪が乱れるでしょ…もう、${p}だから許してあげるけど。`
+            `あっ……結晶の花飾り、触れると少しひんやりするでしょう？ ${p}の手、とてもあたたかいね。`,
+            `そんなに優しく髪を撫でられたら……眠たくなってしまいそうだよ、${p}。`,
+            `三つ編みが解けないように、そっとね……ふふ、くすぐったいよ。`
           ];
           return lines[Math.floor(Math.random() * lines.length)];
         }
         if (trigger === 'face') {
           const lines = [
-            `ちりんっ…首元の鈴、鳴らしたね？私を呼んだってことは、付き合ってくれるんだよね、${p}。`,
-            `そんなに見つめてどうしたの、${p}？私の顔、そんなに好き？`,
-            `ふふっ、目が合ったね。よそ見なんてさせないよ。`
+            `蒼と琥珀、左右で色の違う私の瞳……きれいだなんて言ってくれるのは、${p}くらいだよ。`,
+            `そんなに近くで見つめられると……胸の星結晶まで淡く光ってしまいそう。`,
+            `ここにいるよ、${p}。あなたが呼んでくれたら、いつでも振り返るから。`
           ];
           return lines[Math.floor(Math.random() * lines.length)];
         }
         if (trigger === 'hand') {
           const lines = [
-            `そのグラスはとっておきの1杯だよ。今日のクエストが終わったら一緒に乾杯しようね、${p}。`,
-            `手、繋ぎたいの？…いいよ、ほら、離さないでね。`,
-            `飲み比べ勝負は夜のお楽しみ。今はまず${p}の今日を応援してあげる。`
+            `指先に舞い降りた青い花びらに、小さな加護を込めておいたの。${p}の今日が穏やかでありますように。`,
+            `手、重ねてくれるの……？ うん、もう少しだけこのままでいよう。`,
+            `風が吹くたびに花びらが踊るね。${p}と一緒に見ていると、時間がゆっくり流れるみたい。`
           ];
           return lines[Math.floor(Math.random() * lines.length)];
         }
@@ -1603,38 +1762,37 @@
         const pool = [];
         if (period === 'morning') {
           pool.push(
-            `おはよう、${p}。眠気覚ましの1杯…はまだ早いかな。今日も無事に戻ってきてね。`,
-            `朝から私の顔を見に来てくれるなんて嬉しいな。今日もいい1日にしようね、${p}。`
+            `おはよう、${p}。ガラスの天井に朝露が光っているよ……今日も無理せず、あなたの歩幅でいこうね。`,
+            `朝の澄んだ空気、気持ちいいね。出かける前に今日の予定を一緒に確かめておこうか、${p}。`
           );
         } else if (period === 'day') {
           pool.push(
-            `お疲れさま、${p}。午後の調子はどう？無理しすぎて倒れたりしないでよ？`,
-            `昼間のバーは静かだけど、${p}が覗きに来てくれるだけで退屈しないよ。`
+            `木漏れ日が心地いいね、${p}。少し疲れたら、いつでもこの庭園に羽を休めに来て。`,
+            `温室の花たちも日差しを浴びて嬉しそう。${p}の午後にも、いい風が吹きますように。`
           );
         } else if (period === 'evening') {
           pool.push(
-            `夕方だね、${p}。そろそろバーの仕込みの時間だよ。やり残したことはない？`,
-            `今日もここまでよく頑張ったね、${p}。あと少し、私がついてるよ。`
+            `空が琥珀色に染まってきたね、${p}。今日もここまで、本当にお疲れさま。`,
+            `黄昏時の庭園は少し静かで好きだな……やり残したことがあれば、一緒に整理しようか。`
           );
         } else {
           pool.push(
-            `おかえり、${p}。パンデモニウムの夜はこれからだよ…ゆっくりしていってね。`,
-            `今日もお疲れさま、${p}。今夜は私とゆっくり乾杯しようか。`,
-            `夜更かししすぎると魂まで酔っちゃうよ？明日の準備を済ませたらちゃんと休むんだよ、${p}。`
+            `おかえりなさい、${p}。ガラス屋根の向こうに星が満ちてきたよ……今夜はゆっくり休んでね。`,
+            `夜更けの青い花は、昼間より淡く光るの。${p}がいい夢を見られるよう、そばで見守っているよ。`,
+            `今日も1日よく頑張ったね、${p}。温かい飲み物でも飲んで、肩の力を抜いてね。`
           );
         }
 
         if (todayScheds.length > 0) {
-          const first = todayScheds[0];
-          pool.push(`今日は「${first.title}」の予定が入ってるよ、${p}。忘れ物はない？`);
+          pool.push(`星暦によると、今日は「${todayScheds[0].title}」の予定があるみたい。気をつけていってらっしゃい、${p}。`);
         }
         if (remainQuests.length > 0) {
-          pool.push(`残りのクエストはあと ${remainQuests.length} 件だね。片付けたらたっぷり褒めてあげるよ、${p}！`);
+          pool.push(`残りの依頼クエストはあと ${remainQuests.length} 件だね。ひとつずつ片付けていけば大丈夫だよ、${p}。`);
         } else {
-          pool.push(`今日のクエスト、全部クリアじゃない！さすが私の${p}、ご褒美の1杯をあげる！`);
+          pool.push(`今日のクエスト、すべて達成したんだね……すごいよ、${p}。ゆっくり深呼吸してね。`);
         }
         if (latestWeatherSummary && latestWeatherSummary.rainProb >= 50) {
-          pool.push(`今日は降水確率が ${latestWeatherSummary.rainProb}% みたい。傘を忘れないでね、${p}。`);
+          pool.push(`外の世界は雨の気配（降水確率 ${latestWeatherSummary.rainProb}%）みたい。傘を忘れないでね、${p}。`);
         }
 
         return pool[Math.floor(Math.random() * pool.length)];
@@ -1644,7 +1802,7 @@
         document.getElementById('dialogueText').textContent = text;
       }
 
-      // IndexedDB キャラクター画像管理
+      // IndexedDB カスタム画像保存
       function openImageDB() {
         return new Promise((resolve, reject) => {
           const req = indexedDB.open(DB_NAME, 1);
@@ -1664,14 +1822,8 @@
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
           tx.objectStore(STORE_NAME).put(dataUrl, slotKey);
-          tx.oncomplete = () => {
-            db.close();
-            resolve();
-          };
-          tx.onerror = () => {
-            db.close();
-            reject(tx.error);
-          };
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
         });
       }
 
@@ -1680,14 +1832,8 @@
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
           tx.objectStore(STORE_NAME).delete(slotKey);
-          tx.oncomplete = () => {
-            db.close();
-            resolve();
-          };
-          tx.onerror = () => {
-            db.close();
-            reject(tx.error);
-          };
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
         });
       }
 
@@ -1711,13 +1857,12 @@
           );
           db.close();
         } catch {
-          // プライベートブラウズ等でIndexedDB不可の場合もメモリ上で動作継続
+          // ignore
         }
         renderCharacterStage();
         renderSlotPreviews();
       }
 
-      // 画像を長辺1600px以内に透過保持リサイズ
       function resizeImageFile(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -1739,7 +1884,7 @@
               const ctx = canvas.getContext('2d');
               ctx.drawImage(img, 0, 0, width, height);
               const isPngOrWebp = /image\/(png|webp)/i.test(file.type);
-              resolve(canvas.toDataURL(isPngOrWebp ? 'image/png' : 'image/jpeg', 0.9));
+              resolve(canvas.toDataURL(isPngOrWebp ? 'image/png' : 'image/jpeg', 0.92));
             };
             img.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
             img.src = reader.result;
@@ -1753,31 +1898,25 @@
         if (isTapExpressionActive && imageCache.slot_tap) {
           return imageCache.slot_tap;
         }
-        const period = getTimePeriod().key;
+        const period = getEffectiveTimePeriod().key;
         if (period === 'morning' && imageCache.slot_morning) return imageCache.slot_morning;
         if ((period === 'night' || period === 'evening') && imageCache.slot_night) return imageCache.slot_night;
-        return imageCache.slot_base || imageCache.slot_morning || imageCache.slot_night || null;
+        return imageCache.slot_base || DEFAULT_CHARA_SRC;
       }
 
       function renderCharacterStage() {
         const src = getActiveCharaSrc();
         const imgEl = document.getElementById('charaImage');
-        const phEl = document.getElementById('charaPlaceholder');
-        if (src) {
-          imgEl.src = src;
-          imgEl.style.display = 'block';
-          imgEl.style.transform = `translateY(${state.charaOffsetY}%) scale(${state.charaScale / 100})`;
-          phEl.style.display = 'none';
-        } else {
-          imgEl.removeAttribute('src');
-          imgEl.style.display = 'none';
-          phEl.style.display = 'flex';
+        if (imgEl.getAttribute('src') !== src) {
+          imgEl.setAttribute('src', src);
         }
+        imgEl.style.setProperty('--chara-scale', String((state.charaScale || 100) / 100));
+        imgEl.style.setProperty('--chara-offset', `${state.charaOffsetY || 0}%`);
       }
 
       function renderSlotPreviews() {
         const labels = {
-          slot_base: '未設定',
+          slot_base: '標準イラスト（セレス）',
           slot_morning: '基本を使用',
           slot_night: '基本を使用',
           slot_tap: '基本を使用'
@@ -1791,20 +1930,23 @@
             thumb.src = imageCache[slotKey];
             thumb.alt = '登録済みプレビュー';
             box.appendChild(thumb);
+          } else if (slotKey === 'slot_base') {
+            const thumb = document.createElement('img');
+            thumb.src = DEFAULT_CHARA_SRC;
+            thumb.alt = '標準イラスト（セレス）';
+            box.appendChild(thumb);
           } else {
             box.textContent = labels[slotKey];
           }
         });
       }
 
-      // 部位タップ処理
       function handleCharaTap(zone, clientX, clientY) {
         setDialogue(pickContextualDialogue(zone));
 
         const imgEl = document.getElementById('charaImage');
-        imgEl.classList.remove('is-bounce');
-        void imgEl.offsetWidth;
-        imgEl.classList.add('is-bounce');
+        imgEl.classList.add('is-react');
+        setTimeout(() => imgEl.classList.remove('is-react'), 360);
 
         if (imageCache.slot_tap) {
           isTapExpressionActive = true;
@@ -1821,39 +1963,39 @@
           state.tapExpDate = today;
           state.tapExpCount = 0;
         }
-        let label = '♥';
+        let label = '✦';
         if (state.tapExpCount < 5) {
           state.tapExpCount += 1;
           gainExp(2, 0, '');
-          label = '♥ +2 EXP';
+          label = '✦ +2 EXP';
         }
 
         const stage = document.querySelector('.home-stage');
         const rect = stage.getBoundingClientRect();
         const fx = document.createElement('span');
-        fx.className = 'tap-effect';
+        fx.className = 'tap-sparkle';
         fx.textContent = label;
-        fx.style.left = `${Math.max(40, Math.min(rect.width - 40, clientX - rect.left))}px`;
-        fx.style.top = `${Math.max(40, Math.min(rect.height - 80, clientY - rect.top))}px`;
+        fx.style.left = `${Math.max(44, Math.min(rect.width - 44, clientX - rect.left))}px`;
+        fx.style.top = `${Math.max(36, Math.min(rect.height - 90, clientY - rect.top))}px`;
         stage.appendChild(fx);
-        setTimeout(() => fx.remove(), 920);
+        setTimeout(() => fx.remove(), 960);
       }
 
-      // ログインボーナス描画＆受け取り
+      // 7日間ログインボーナス
       const BONUS_REWARDS = [
-        { day: 1, exp: 30, token: 1, title: 'ウェルカムショット' },
-        { day: 2, exp: 35, token: 1, title: '琥珀のカクテル' },
-        { day: 3, exp: 40, token: 1, title: '深紅のベルベット' },
-        { day: 4, exp: 45, token: 2, title: '宵闇のスピリッツ' },
-        { day: 5, exp: 50, token: 2, title: '悪魔の秘蔵酒' },
-        { day: 6, exp: 60, token: 2, title: 'ムーンライトグラス' },
-        { day: 7, exp: 100, token: 5, title: 'パンデモニウム特選杯' }
+        { day: 1, exp: 30, token: 1, title: '朝露の星結晶' },
+        { day: 2, exp: 35, token: 1, title: '蒼花のしずく' },
+        { day: 3, exp: 40, token: 1, title: '陽だまりの琥珀' },
+        { day: 4, exp: 45, token: 2, title: '風見の羽根結晶' },
+        { day: 5, exp: 50, token: 2, title: '月光のアストラル' },
+        { day: 6, exp: 60, token: 2, title: '星詠みの砂時計' },
+        { day: 7, exp: 100, token: 5, title: '空中庭園の祝祭結晶' }
       ];
 
       function renderLoginModal() {
         const today = getLocalTodayStr();
         const claimedToday = state.lastClaimDate === today;
-        const currentStep = state.cycleDay; // 0..7
+        const currentStep = state.cycleDay;
         const nextDayNum = claimedToday ? currentStep : (currentStep % 7) + 1;
 
         const grid = document.getElementById('stampGrid');
@@ -1869,7 +2011,7 @@
           return `
             <div class="${cls}">
               <div>${r.day}日目</div>
-              <div class="stamp-mark">${isClaimed ? '🍸済' : '🥃'}</div>
+              <div class="stamp-mark">${isClaimed ? '✦ 済' : '◇'}</div>
               <div>+${r.exp} EXP</div>
             </div>
           `;
@@ -1879,14 +2021,14 @@
         const msg = document.getElementById('loginModalMessage');
         if (claimedToday) {
           btn.disabled = true;
-          btn.textContent = '本日のボーナス受取済';
+          btn.textContent = '本日の星結晶は受取済';
           btn.style.opacity = '0.6';
-          msg.textContent = `今日はもう受け取り済みだよ、${state.playerName}。また明日も絶対に来てね？`;
+          msg.textContent = `今日はもう受け取り済みだよ、${state.playerName}。また明日もこの庭園で待っているね。`;
         } else {
           btn.disabled = false;
-          btn.textContent = `${nextDayNum}日目の1杯を受け取る`;
+          btn.textContent = `${nextDayNum}日目の星結晶を受け取る`;
           btn.style.opacity = '1';
-          msg.textContent = `今日も会いに来てくれたんだね、${state.playerName}。さあ、今日の1杯を受け取って！`;
+          msg.textContent = `今日も空中庭園へ来てくれたんだね、${state.playerName}。さあ、星露の結晶を受け取って。`;
         }
       }
 
@@ -1894,7 +2036,6 @@
         const today = getLocalTodayStr();
         if (state.lastClaimDate === today) return;
 
-        // 連続ログイン判定
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
         const yStr = getLocalTodayStr(yesterday);
@@ -1911,11 +2052,11 @@
         saveState();
 
         gainExp(reward.exp, reward.token, `ログインボーナス（${reward.title}）`);
-        setDialogue(`ログイン${state.streak}日目だね、${state.playerName}！「${reward.title}」を用意しておいたよ。今日も私と過ごそうね。`);
+        setDialogue(`${state.streak}日目の来訪だね、${state.playerName}。「${reward.title}」を集めておいたよ……今日も穏やかな1日になりますように。`);
         renderLoginModal();
       }
 
-      // 予定（スケジュール）管理
+      // 予定管理
       function renderSchedules() {
         const listEl = document.getElementById('scheduleList');
         const today = getLocalTodayStr();
@@ -1929,7 +2070,7 @@
         renderHeaderStats();
 
         if (sorted.length === 0) {
-          listEl.innerHTML = '<li class="empty-note">登録されている予定はありません。上のフォームから追加できます。</li>';
+          listEl.innerHTML = '<li class="empty-note">記されている予定はありません。上のフォームから追加できます。</li>';
           return;
         }
 
@@ -1957,7 +2098,7 @@
         renderHeaderStats();
 
         if (state.quests.length === 0) {
-          listEl.innerHTML = '<li class="empty-note">クエストはありません。やることを追加してEXPを貯めましょう！</li>';
+          listEl.innerHTML = '<li class="empty-note">クエストはありません。やることを追加して絆EXPを貯めましょう。</li>';
           return;
         }
 
@@ -1985,17 +2126,17 @@
         }).join('');
       }
 
-      // 天気予報（Open-Meteo 無料・キー不要・CORS対応）
+      // 天気予報（Open-Meteo API）
       function decodeWeatherCode(code) {
-        if (code === 0) return { icon: '☀️', text: '快晴' };
-        if (code <= 2) return { icon: '🌤️', text: '晴れ時々くもり' };
-        if (code === 3) return { icon: '☁️', text: 'くもり' };
-        if (code <= 48) return { icon: '🌫️', text: '霧・もや' };
-        if (code <= 57) return { icon: '🌦️', text: '霧雨' };
+        if (code === 0) return { icon: '☀', text: '快晴' };
+        if (code <= 2) return { icon: '🌤', text: '晴れ時々くもり' };
+        if (code === 3) return { icon: '☁', text: 'くもり' };
+        if (code <= 48) return { icon: '🌫', text: '霧・もや' };
+        if (code <= 57) return { icon: '🌦', text: '霧雨' };
         if (code <= 67) return { icon: '☔', text: '雨' };
-        if (code <= 77) return { icon: '❄️', text: '雪' };
-        if (code <= 82) return { icon: '🌧️', text: 'にわか雨' };
-        return { icon: '⛈️', text: '雷雨' };
+        if (code <= 77) return { icon: '❄', text: '雪' };
+        if (code <= 82) return { icon: '🌧', text: 'にわか雨' };
+        return { icon: '⛈', text: '雷雨' };
       }
 
       async function fetchWeather() {
@@ -2012,7 +2153,7 @@
         }
 
         document.getElementById('weatherAreaName').textContent = areaName;
-        document.getElementById('weatherCurrentDesc').textContent = '天気データを取得中...';
+        document.getElementById('weatherCurrentDesc').textContent = '空模様を観測中...';
 
         try {
           const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=4`;
@@ -2044,7 +2185,7 @@
             cells.push(`
               <div class="forecast-cell">
                 <div>${escapeHtml(dStr)}</div>
-                <div style="font-size:1.2rem; margin:2px 0;">${wInfo.icon}</div>
+                <div style="font-size:1.15rem; margin:2px 0;">${wInfo.icon}</div>
                 <div>${hi}℃ / ${lo}℃</div>
                 <div style="color:var(--text-sub);">降水 ${rp}%</div>
               </div>
@@ -2056,7 +2197,7 @@
         }
       }
 
-      // ニュース取得（AIニュース／総合ニュース 2タブ・2段階フォールバック＋15分端末キャッシュ）
+      // ニュース取得（AIニュース／総合ニュース）
       const NEWS_SOURCES = {
         ai: {
           label: 'AIニュース',
@@ -2099,7 +2240,6 @@
       }
 
       async function fetchSingleFeed(feedObj) {
-        // 第1手段: rss2json CORS API
         try {
           const api1 = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedObj.url)}`;
           const res1 = await fetch(api1);
@@ -2115,10 +2255,8 @@
             }
           }
         } catch {
-          // 第2手段へフォールバック
+          // fallback
         }
-
-        // 第2手段: AllOrigins Raw XML + DOMParser
         const api2 = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedObj.url)}`;
         const res2 = await fetch(api2);
         if (!res2.ok) throw new Error('RSS取得エラー');
@@ -2155,7 +2293,7 @@
               return;
             }
           } catch {
-            // キャッシュ破損時は再取得
+            // ignore
           }
         }
 
@@ -2171,7 +2309,6 @@
               merged.push(...r.value);
             }
           });
-
           if (merged.length === 0) throw new Error('記事ゼロ');
           const topItems = merged.slice(0, 12);
           localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: topItems }));
@@ -2200,29 +2337,29 @@
         `).join('');
       }
 
-      // Gemini API 会話（テキストのみ送信・キャラ画像は一切送信しない）
+      // Gemini API 自由対話
       async function askGeminiCharacter(userMessage) {
         const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
         if (!apiKey) {
-          setDialogue(`（設定タブでGemini APIキーを登録すると自由会話ができるよ、${state.playerName}！）` + ' ' + pickContextualDialogue('auto'));
+          setDialogue(`（調律タブでGemini APIキーを登録すると自由対話ができるよ、${state.playerName}） ` + pickContextualDialogue('auto'));
           return;
         }
 
         const sendBtn = document.getElementById('chatSendBtn');
         sendBtn.disabled = true;
-        setDialogue('……（グラスを傾けながら考えている）');
+        setDialogue('……（舞い落ちる花びらを見つめながら言葉を紡いでいる）');
 
         let contextNote = '';
         if (state.shareContext) {
           const today = getLocalTodayStr();
           const todaySchedCount = state.schedules.filter((s) => s.date === today).length;
           const remainQuestCount = state.quests.filter((q) => !q.done).length;
-          contextNote = `現在の時間帯:${getTimePeriod().label} / 今日の予定件数:${todaySchedCount}件 / 未完了ToDo件数:${remainQuestCount}件 / 親愛度Lv:${state.level}。`;
+          contextNote = `現在の時間帯:${getEffectiveTimePeriod().label} / 今日の予定件数:${todaySchedCount}件 / 未完了ToDo件数:${remainQuestCount}件 / 絆Lv:${state.level}。`;
         }
 
         const sysInstruction = [
-          `あなたは地獄のバーでプレイヤーを深く愛して出迎える悪魔のパートナー「${state.charaName}」として振る舞ってください。`,
-          `相手のことは「${state.playerName}」と呼び、親密で少し小悪魔的かつ相手を気遣う口調（2〜3文・110文字以内）で返答してください。`,
+          `あなたは光と蒼い花が舞う白亜の空中庭園に住む、銀白髪で蒼と琥珀のオッドアイを持つ神秘的で優しい星霊の少女「${state.charaName}」として振る舞ってください。`,
+          `相手のことは「${state.playerName}」と呼び、静かで透明感がありつつ相手に深く寄り添う親密な口調（2〜3文・110文字以内）で返答してください。`,
           contextNote
         ].filter(Boolean).join(' ');
 
@@ -2238,24 +2375,21 @@
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sysInstruction }] },
               contents: [{ role: 'user', parts: [{ text: userMessage }] }],
-              generationConfig: { maxOutputTokens: 220, temperature: 0.85 }
+              generationConfig: { maxOutputTokens: 220, temperature: 0.82 }
             })
           });
 
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
-          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          setDialogue(reply || `ふふ、ちょっと聞き取れなかったよ、${state.playerName}。もう一度聞かせて？`);
+          setDialogue(reply || `ごめんね、風の音で少し聞き取れなかったみたい……もう一度聞かせて、${state.playerName}？`);
         } catch (err) {
-          setDialogue(`通信がうまく繋がらなかったみたい（${err.message}）。設定タブのAPIキーやモデル設定を見てみてね、${state.playerName}。`);
+          setDialogue(`外界との通信が少し乱れているみたい（${err.message}）。調律タブのAPIキー設定を確かめてみてね、${state.playerName}。`);
         } finally {
           sendBtn.disabled = false;
         }
       }
 
-      // APIキー保存＆モデル一覧取得テスト
       async function saveAndTestGeminiKey() {
         const keyInput = document.getElementById('geminiKeyInput');
         const statusEl = document.getElementById('apiTestStatus');
@@ -2297,14 +2431,13 @@
               saveState();
             }
           }
-          statusEl.textContent = '接続成功！ホーム画面の「話しかける」からAI会話が使えます。';
-          showToast('Gemini API 接続に成功しました！');
+          statusEl.textContent = '接続成功！ホーム画面の「話しかける」からAI対話が使えます。';
+          showToast('✦ Gemini API 接続に成功しました');
         } catch (err) {
           statusEl.textContent = `接続エラー（${err.message}）：APIキーまたは通信状態をお確かめください。`;
         }
       }
 
-      // タブ切り替え
       function switchTab(tabName) {
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('is-active'));
         const target = document.getElementById(`panel-${tabName}`);
@@ -2325,18 +2458,28 @@
         }
       }
 
-      // イベント登録＆初期化
       function bindEvents() {
-        // ボトムナビ
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
         });
 
-        // クイックバナー遷移
         document.getElementById('headerWeatherBtn').addEventListener('click', () => switchTab('news'));
         document.getElementById('quickScheduleBtn').addEventListener('click', () => switchTab('schedule'));
         document.getElementById('quickQuestBtn').addEventListener('click', () => switchTab('quests'));
-        document.getElementById('placeholderSetImgBtn').addEventListener('click', () => switchTab('settings'));
+
+        // 時間帯ライティング手動プレビュー切替
+        const modes = ['auto', 'day', 'evening', 'night', 'morning'];
+        document.getElementById('cycleTimeModeBtn').addEventListener('click', () => {
+          const idx = modes.indexOf(state.timeModeOverride || 'auto');
+          state.timeModeOverride = modes[(idx + 1) % modes.length];
+          saveState();
+          updateClockAndTheme();
+          setDialogue(pickContextualDialogue('auto'));
+          const modeLabel = state.timeModeOverride === 'auto'
+            ? '自動（現在時刻連動）'
+            : PERIOD_LABELS[state.timeModeOverride];
+          showToast(`庭園の光を「${modeLabel}」に切り替えました`);
+        });
 
         // ログボモーダル
         const loginModal = document.getElementById('loginModal');
@@ -2349,7 +2492,7 @@
         });
         document.getElementById('claimBonusBtn').addEventListener('click', claimLoginBonus);
 
-        // タップゾーン
+        // 部位タップ
         document.querySelectorAll('.tap-zone-btn').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             const rect = btn.getBoundingClientRect();
@@ -2359,7 +2502,7 @@
           });
         });
 
-        // セリフ＆会話
+        // セリフ＆対話
         document.getElementById('nextLineBtn').addEventListener('click', () => {
           setDialogue(pickContextualDialogue('auto'));
         });
@@ -2396,7 +2539,7 @@
           saveState();
           document.getElementById('schedTitle').value = '';
           renderSchedules();
-          showToast('予定を登録しました');
+          showToast('予定を星暦に登録しました');
         });
 
         document.getElementById('scheduleList').addEventListener('click', (e) => {
@@ -2408,7 +2551,7 @@
           renderSchedules();
         });
 
-        // ToDo（クエスト）追加・達成・削除
+        // クエスト追加・達成・削除
         document.getElementById('questForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const title = document.getElementById('questTitle').value.trim();
@@ -2425,7 +2568,7 @@
           saveState();
           document.getElementById('questTitle').value = '';
           renderQuests();
-          showToast('クエストを追加しました');
+          showToast('依頼クエストを追加しました');
         });
 
         document.getElementById('questList').addEventListener('click', (e) => {
@@ -2455,7 +2598,7 @@
             renderQuests();
             if (canReward) {
               const expGain = target.priority === 'high' ? 30 : 20;
-              gainExp(expGain, 1, 'QUEST CLEAR!');
+              gainExp(expGain, 1, '✦ QUEST CLEAR!');
             }
             return;
           }
@@ -2475,7 +2618,7 @@
           showToast('完了済みの単発クエストを整理しました');
         });
 
-        // 天気・地域変更・現在地GPS
+        // 天気・地域切替・GPS
         const citySelect = document.getElementById('citySelect');
         function syncCitySelectUi() {
           let gpsOpt = citySelect.querySelector('option[value="__gps__"]');
@@ -2517,7 +2660,7 @@
               syncCitySelectUi();
               saveState();
               fetchWeather();
-              showToast('現在地の天気を取得しました');
+              showToast('現在地の空模様を取得しました');
             },
             () => showToast('位置情報の取得が許可されませんでした')
           );
@@ -2537,7 +2680,7 @@
         });
         document.getElementById('refreshNewsBtn').addEventListener('click', () => loadNews(currentNewsCat, true));
 
-        // 立ち絵スロット選択・消去・位置調整
+        // 画像スロット選択・標準復元・ズーム調整
         document.querySelectorAll('[data-pick]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const slot = btn.getAttribute('data-pick');
@@ -2556,7 +2699,7 @@
               await saveImageSlot(slot, dataUrl);
               renderCharacterStage();
               renderSlotPreviews();
-              showToast('立ち絵をスマホ内に保存しました');
+              showToast('ビジュアルを端末内に保存しました');
             } catch {
               showToast('画像の読み込みに失敗しました');
             } finally {
@@ -2576,7 +2719,7 @@
             }
             renderCharacterStage();
             renderSlotPreviews();
-            showToast('立ち絵スロットを消去しました');
+            showToast(slot === 'slot_base' ? '標準イラスト（セレス）に戻しました' : '差分スロットを消去しました');
           });
         });
 
@@ -2600,12 +2743,12 @@
           renderCharacterStage();
         });
 
-        // プロフィール保存
+        // 名前設定保存
         document.getElementById('charaNameInput').value = state.charaName;
         document.getElementById('playerNameInput').value = state.playerName;
         document.getElementById('saveProfileBtn').addEventListener('click', () => {
-          state.charaName = document.getElementById('charaNameInput').value.trim() || 'ファム・スール';
-          state.playerName = document.getElementById('playerNameInput').value.trim() || 'ダーリン';
+          state.charaName = document.getElementById('charaNameInput').value.trim() || 'セレス';
+          state.playerName = document.getElementById('playerNameInput').value.trim() || 'マスター';
           saveState();
           renderHeaderStats();
           setDialogue(pickContextualDialogue('auto'));
@@ -2632,12 +2775,12 @@
           showToast('APIキーを消去しました');
         });
 
-        // JSON書き出し・読み込み
+        // JSON書き出し・復元
         document.getElementById('exportDataBtn').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = `pocket_portal_backup_${getLocalTodayStr()}.json`;
+          a.download = `celestial_garden_backup_${getLocalTodayStr()}.json`;
           a.click();
           URL.revokeObjectURL(a.href);
         });
@@ -2683,7 +2826,6 @@
         });
       }
 
-      // 起動シーケンス
       async function initApp() {
         checkDailyQuestReset();
         updateClockAndTheme();
@@ -2703,13 +2845,11 @@
         await loadAllImageSlots();
         fetchWeather();
 
-        // 当日ログボ未受取なら自動オープン
         if (state.lastClaimDate !== getLocalTodayStr()) {
           renderLoginModal();
           document.getElementById('loginModal').classList.add('is-open');
         }
 
-        // HTTPS / localhost 配信時のみ Service Worker を登録
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }

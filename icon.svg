@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#141115"/>
-  <rect x="44" y="44" width="424" height="424" rx="76" fill="#221B24" stroke="#E8BE63" stroke-width="8"/>
-  <circle cx="356" cy="144" r="36" fill="#E8BE63"/>
-  <circle cx="371" cy="134" r="31" fill="#221B24"/>
-  <path d="M184 214 L328 214 L266 290 L246 290 Z" fill="#D64566"/>
-  <path d="M164 182 L348 182 L266 294 L266 382 L316 382 L316 392 L196 392 L196 382 L246 382 L246 294 Z" fill="none" stroke="#E8BE63" stroke-width="13" stroke-linejoin="round"/>
-  <circle cx="256" cy="156" r="9" fill="#E8BE63"/>
-  <circle cx="234" cy="240" r="6.5" fill="#F7F2EE"/>
-  <circle cx="274" cy="254" r="5" fill="#F7F2EE"/>
+  <rect width="512" height="512" fill="#0C1628"/>
+  <rect x="46" y="46" width="420" height="420" rx="82" fill="#142744" stroke="#EACA78" stroke-width="8"/>
+  <circle cx="256" cy="256" r="152" fill="none" stroke="#EACA78" stroke-width="4" opacity="0.85"/>
+  <polygon points="256,93 267,104 256,115 245,104" fill="#EACA78"/>
+  <polygon points="256,397 267,408 256,419 245,408" fill="#EACA78"/>
+  <polygon points="93,256 104,245 115,256 104,267" fill="#EACA78"/>
+  <polygon points="397,256 408,245 419,256 408,267" fill="#EACA78"/>
+  <polygon points="256,192 272,240 320,256 272,272 256,320 240,272 192,256 240,240" fill="#EACA78" transform="rotate(45 256 256)"/>
+  <polygon points="256,136 278,234 376,256 278,278 256,376 234,278 136,256 234,234" fill="#74CFF5" stroke="#EACA78" stroke-width="10" stroke-linejoin="round"/>
+  <polygon points="256,210 268,244 302,256 268,268 256,302 244,268 210,256 244,244" fill="#F4F9FF"/>
 </svg>

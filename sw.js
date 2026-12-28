@@ -1,7 +1,8 @@
-const CACHE_NAME = 'pandemonium-pocket-v2';
+const CACHE_NAME = 'celestial-garden-v3';
 const APP_SHELL = [
   './',
   './index.html',
+  './character-default.jpg',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -33,7 +34,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // 外部API（天気・ニュース・Gemini API）はキャッシュせず常にネットワーク直接取得
   if (url.origin !== self.location.origin) {
     return;
   }
