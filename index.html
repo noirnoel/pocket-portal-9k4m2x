@@ -1,0 +1,2722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#141115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Pandemonium Pocket - マイポータル</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg-obsidian: #141115;
+      --bg-surface: #221B24;
+      --bg-elevated: #2E2431;
+      --bg-overlay: rgba(20, 17, 21, 0.88);
+      --border-muted: #8F7689;
+      --border-gold: #B99246;
+      --text-ivory: #F7F2EE;
+      --text-sub: #D5C9D2;
+      --accent-crimson: #D64566;
+      --accent-crimson-dark: #9E2A45;
+      --accent-gold: #E8BE63;
+      --accent-emerald: #52CCA3;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #0B090C;
+      color: var(--text-ivory);
+      font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-gold);
+      outline-offset: 2px;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* スマホ筐体コンテナ */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-obsidian);
+      border-left: 1px solid #2A212C;
+      border-right: 1px solid #2A212C;
+      overflow: hidden;
+    }
+
+    /* 時間帯別の舞台ライティング（紫ネオンを避け、バーの琥珀・深紅・暁光で表現） */
+    .app-shell[data-time="morning"] {
+      background: radial-gradient(circle at 50% 24%, #3B282E 0%, #1B151C 58%, #141115 100%);
+    }
+    .app-shell[data-time="day"] {
+      background: radial-gradient(circle at 50% 22%, #3A2A24 0%, #1F1820 58%, #141115 100%);
+    }
+    .app-shell[data-time="evening"] {
+      background: radial-gradient(circle at 50% 25%, #43222B 0%, #20161F 60%, #141115 100%);
+    }
+    .app-shell[data-time="night"] {
+      background: radial-gradient(circle at 50% 25%, #2F1D28 0%, #18131A 60%, #120F13 100%);
+    }
+
+    /* 上部ステータスヘッダー */
+    .status-header {
+      padding: calc(var(--safe-top) + 8px) 12px 8px;
+      background: rgba(20, 17, 21, 0.92);
+      border-bottom: 1px solid var(--border-muted);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .clock-group {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .app-brand-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    .clock-time {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.03em;
+    }
+
+    .clock-date {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .time-chip, .weather-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      min-height: 32px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-muted);
+      font-size: 0.78rem;
+      color: var(--text-ivory);
+    }
+
+    .weather-mini-btn {
+      cursor: pointer;
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+
+    .lv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #33241B;
+      border: 1px solid var(--border-gold);
+      color: var(--accent-gold);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .exp-bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .exp-track {
+      width: 100%;
+      height: 7px;
+      background: #100D11;
+      border: 1px solid var(--border-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .exp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-crimson), var(--accent-gold));
+      transition: width 0.35s ease;
+    }
+
+    .exp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-sub);
+    }
+
+    .token-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* メインコンテンツ領域 */
+    .main-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-panel {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-panel.is-active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ホーム画面（ソシャゲ風ステージ） */
+    .home-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px 12px;
+      overflow: hidden;
+    }
+
+    /* 脇のイベントバナー風クイックチップ */
+    .side-quick-rail {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .quick-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .quick-banner-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(34, 27, 36, 0.9);
+      border: 1px solid var(--border-muted);
+      color: var(--text-ivory);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .quick-banner-btn.has-notice {
+      border-color: var(--accent-gold);
+      background: rgba(54, 35, 32, 0.94);
+    }
+
+    .notice-dot {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-gold);
+      color: #141115;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* キャラクター表示エリア */
+    .chara-viewport {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .chara-img {
+      max-width: 96%;
+      max-height: 86%;
+      object-fit: contain;
+      transform-origin: center center;
+      transition: transform 0.2s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .chara-img.is-bounce {
+      animation: charaBounce 0.36s ease;
+    }
+
+    @keyframes charaBounce {
+      0% { filter: brightness(1); }
+      40% { filter: brightness(1.08); }
+      100% { filter: brightness(1); }
+    }
+
+    /* 初期プレースホルダー（オリジナル装飾グラス＆シルエット枠） */
+    .chara-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px;
+      max-width: 280px;
+      border-radius: 16px;
+      background: rgba(34, 27, 36, 0.78);
+      border: 1px dashed var(--border-gold);
+      text-align: center;
+      z-index: 6;
+    }
+
+    .chara-placeholder svg {
+      width: 96px;
+      height: 96px;
+    }
+
+    .chara-placeholder-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .chara-placeholder-desc {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    /* 3部位タップゾーン（頭・顔・手） */
+    .tap-zones {
+      position: absolute;
+      top: 56px;
+      bottom: 150px;
+      left: 16%;
+      right: 16%;
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+
+    .tap-zone-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .tap-effect {
+      position: absolute;
+      pointer-events: none;
+      z-index: 15;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 27, 36, 0.92);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      animation: floatUp 0.9s ease forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -34px); }
+    }
+
+    /* 下部セリフウィンドウ */
+    .dialogue-card {
+      position: relative;
+      z-index: 10;
+      margin-top: auto;
+      background: rgba(26, 20, 28, 0.94);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .dialogue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .speaker-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 6px;
+      background: #35212B;
+      border: 1px solid var(--accent-crimson);
+      color: var(--text-ivory);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .dialogue-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-action-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-muted);
+      color: var(--text-ivory);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-action-btn.primary {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #141115;
+    }
+
+    .dialogue-text {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      min-height: 2.8em;
+      color: var(--text-ivory);
+    }
+
+    .chat-inline-form {
+      display: none;
+      margin-top: 8px;
+      gap: 6px;
+    }
+
+    .chat-inline-form.is-open {
+      display: flex;
+    }
+
+    /* サブ画面共通（予定・ToDo・天気ニュース・設定） */
+    .panel-inner {
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-muted);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sub-heading {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-ivory);
+      margin-bottom: 8px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field-row-inline {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field-row-inline > * {
+      flex: 1;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .input-box, select.input-box, textarea.input-box {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #151117;
+      border: 1px solid var(--border-muted);
+      color: var(--text-ivory);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 36px;
+      accent-color: var(--accent-gold);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-muted);
+      background: var(--bg-elevated);
+      color: var(--text-ivory);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #141115;
+    }
+
+    .btn-crimson {
+      background: var(--accent-crimson-dark);
+      border-color: var(--accent-crimson);
+      color: #FFFFFF;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* リスト要素（予定・クエスト） */
+    .item-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-muted);
+    }
+
+    .list-item.is-done {
+      opacity: 0.72;
+      border-color: #3A4B44;
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .list-item.is-done .item-title {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+    }
+
+    .tag-badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border-muted);
+      background: #1B151D;
+    }
+
+    .tag-badge.daily {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .tag-badge.important {
+      border-color: var(--accent-crimson);
+      color: #FFB8C9;
+    }
+
+    .tag-badge.done-tag {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-muted);
+      background: #1A141C;
+      color: var(--text-ivory);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn.check-btn {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .empty-note {
+      padding: 16px 10px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    /* 天気カード＆ニュースタブ */
+    .weather-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #18131A;
+      border: 1px solid var(--border-muted);
+      margin-bottom: 10px;
+    }
+
+    .weather-temp-main {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .forecast-cell {
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-muted);
+      text-align: center;
+      font-size: 0.78rem;
+    }
+
+    .subtab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .subtab-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #171219;
+      border: 1px solid var(--border-muted);
+      color: var(--text-sub);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subtab-btn.is-selected {
+      background: #35212B;
+      border-color: var(--accent-gold);
+      color: var(--text-ivory);
+    }
+
+    .news-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .news-link {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-muted);
+      color: var(--text-ivory);
+      text-decoration: none;
+    }
+
+    .news-link:hover, .news-link:focus-visible {
+      border-color: var(--accent-gold);
+    }
+
+    .news-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .news-meta {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 設定画面の画像スロットグリッド */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .slot-box {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-preview {
+      width: 100%;
+      height: 88px;
+      border-radius: 6px;
+      background: #141115;
+      border: 1px dashed var(--border-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+
+    .slot-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    .disclaimer-box {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      line-height: 1.6;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #171219;
+      border: 1px solid var(--border-muted);
+    }
+
+    /* 下部5タブナビゲーション */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #161218;
+      border-top: 1px solid var(--border-muted);
+      padding-bottom: var(--safe-bottom);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      min-height: 56px;
+      padding: 6px 2px;
+      background: transparent;
+      border: none;
+      border-top: 3px solid transparent;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.is-active {
+      color: var(--accent-gold);
+      border-top-color: var(--accent-gold);
+      background: rgba(232, 190, 99, 0.08);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    /* ログインボーナス・モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .stamp-cell {
+      padding: 8px 4px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-muted);
+      text-align: center;
+      font-size: 0.75rem;
+    }
+
+    .stamp-cell.day-7 {
+      grid-column: span 2;
+      border-color: var(--border-gold);
+    }
+
+    .stamp-cell.is-claimed {
+      background: #35212B;
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .stamp-cell.is-next {
+      border: 2px solid var(--accent-crimson);
+    }
+
+    .stamp-mark {
+      font-size: 1.25rem;
+      margin: 2px 0;
+    }
+
+    /* トースト通知 */
+    .toast-bar {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #2E1F28;
+      border: 1px solid var(--accent-gold);
+      color: var(--text-ivory);
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 80;
+      display: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+
+    .toast-bar.is-visible {
+      display: block;
+    }
+
+    @media print {
+      .bottom-nav, .tap-zones, .modal-backdrop, .toast-bar {
+        display: none !important;
+      }
+      html, body, .app-shell, .main-area, .tab-panel.is-active {
+        height: auto;
+        overflow: visible;
+        background: #FFFFFF !important;
+        color: #111111 !important;
+      }
+      .section-card, .dialogue-card {
+        break-inside: avoid;
+        border: 1px solid #333333 !important;
+        background: #FFFFFF !important;
+        color: #111111 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell" data-time="night">
+    <!-- 上部ステータスヘッダー -->
+    <header class="status-header">
+      <h1 class="app-brand-sr">Pandemonium Pocket マイポータル</h1>
+      <div class="header-top">
+        <div class="clock-group">
+          <span class="clock-time num" id="clockTime">--:--</span>
+          <span class="clock-date num" id="clockDate">--/-- (--)</span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="time-chip" id="timePeriodChip">バータイム</span>
+          <button type="button" class="weather-mini-btn num" id="headerWeatherBtn" aria-label="天気とニュースを開く">
+            <span id="miniWeatherText">天気 --℃</span>
+          </button>
+        </div>
+      </div>
+      <div class="header-stats">
+        <span class="lv-badge num" id="lvBadge">親愛 Lv.1</span>
+        <div class="exp-bar-wrap">
+          <div class="exp-track" role="progressbar" aria-label="親愛度経験値" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="expProgressbar">
+            <div class="exp-fill" id="expFill"></div>
+          </div>
+          <div class="exp-label num">
+            <span id="streakLabel">連続 1日</span>
+            <span id="expText">0 / 100 EXP</span>
+          </div>
+        </div>
+        <span class="token-pill num" id="tokenBadge" title="獲得した乾杯グラス数">乾杯 0杯</span>
+      </div>
+    </header>
+
+    <!-- メイン画面切り替え領域 -->
+    <main class="main-area">
+      <!-- 1. ホーム画面 -->
+      <section class="tab-panel is-active" id="panel-home" aria-label="ホーム画面">
+        <div class="home-stage">
+          <!-- 左右クイックバナー -->
+          <div class="side-quick-rail">
+            <div class="quick-col">
+              <button type="button" class="quick-banner-btn" id="openLoginBonusBtn">
+                <span>ログボ</span>
+                <span class="notice-dot" id="loginBonusNotice">受取可</span>
+              </button>
+              <button type="button" class="quick-banner-btn num" id="quickScheduleBtn">
+                <span id="quickScheduleText">今日の予定 0件</span>
+              </button>
+            </div>
+            <div class="quick-col" style="align-items:flex-end;">
+              <button type="button" class="quick-banner-btn num" id="quickQuestBtn">
+                <span id="quickQuestText">残りToDo 0件</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- キャラクター表示ステージ -->
+          <div class="chara-viewport" id="charaViewport">
+            <img id="charaImage" class="chara-img" alt="キャラクター立ち絵" style="display:none;">
+            <div id="charaPlaceholder" class="chara-placeholder">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="54" fill="#18131A" stroke="#E8BE63" stroke-width="2"/>
+                <path d="M36 42 L84 42 L64 70 L64 92 L76 92 L76 97 L44 97 L44 92 L56 92 L56 70 Z" fill="none" stroke="#E8BE63" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M43 50 L77 50 L62 69 L58 69 Z" fill="#D64566"/>
+                <circle cx="84" cy="30" r="9" fill="#E8BE63"/>
+                <circle cx="88" cy="27" r="8" fill="#18131A"/>
+              </svg>
+              <p class="chara-placeholder-title">立ち絵をスマホからセット</p>
+              <p class="chara-placeholder-desc">選んだ画像はスマホ端末内にのみ保存され、外部へ送信されません。</p>
+              <button type="button" class="btn btn-gold" id="placeholderSetImgBtn">アルバムから画像を選ぶ</button>
+            </div>
+          </div>
+
+          <!-- 3部位タップ判定（頭・顔・手） -->
+          <div class="tap-zones" id="tapZones" aria-label="キャラクターふれあい領域">
+            <button type="button" class="tap-zone-btn" data-zone="head" aria-label="頭・角をタップ"></button>
+            <button type="button" class="tap-zone-btn" data-zone="face" aria-label="顔・鈴をタップ"></button>
+            <button type="button" class="tap-zone-btn" data-zone="hand" aria-label="手・グラスをタップ"></button>
+          </div>
+
+          <!-- セリフ＆会話ボックス -->
+          <div class="dialogue-card">
+            <div class="dialogue-header">
+              <span class="speaker-name" id="speakerNameLabel">ファム・スール</span>
+              <div class="dialogue-actions">
+                <button type="button" class="mini-action-btn" id="nextLineBtn">別のセリフ</button>
+                <button type="button" class="mini-action-btn primary" id="toggleChatBtn">話しかける</button>
+              </div>
+            </div>
+            <p class="dialogue-text" id="dialogueText">ようこそ地獄のバーへ、ダーリン。今日も乾杯の準備はできてる？</p>
+            <form class="chat-inline-form" id="chatInlineForm">
+              <label for="chatInput" class="app-brand-sr">キャラクターへのメッセージ</label>
+              <input type="text" id="chatInput" class="input-box" placeholder="ひとこと話しかける..." maxlength="200">
+              <button type="submit" class="btn btn-gold" id="chatSendBtn">送信</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 予定（スケジュール）画面 -->
+      <section class="tab-panel" id="panel-schedule" aria-label="予定管理">
+        <div class="panel-inner">
+          <div class="section-card">
+            <h2 class="section-title">予定を追加</h2>
+            <form id="scheduleForm">
+              <div class="field-row-inline">
+                <div>
+                  <label for="schedDate">日付</label>
+                  <input type="date" id="schedDate" class="input-box" required>
+                </div>
+                <div>
+                  <label for="schedTime">時間（任意）</label>
+                  <input type="time" id="schedTime" class="input-box">
+                </div>
+              </div>
+              <div class="field-row">
+                <label for="schedTitle">予定の内容</label>
+                <input type="text" id="schedTitle" class="input-box" placeholder="例：通院、飲み会、更新手続き" maxlength="80" required>
+              </div>
+              <button type="submit" class="btn btn-gold btn-block">予定を登録する</button>
+            </form>
+          </div>
+
+          <div class="section-card">
+            <h2 class="section-title">
+              <span>今日・今後の予定</span>
+              <span class="tag-badge num" id="scheduleCountBadge">0件</span>
+            </h2>
+            <ul class="item-list" id="scheduleList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ToDo（クエスト）画面 -->
+      <section class="tab-panel" id="panel-quests" aria-label="ToDoクエスト管理">
+        <div class="panel-inner">
+          <div class="section-card">
+            <h2 class="section-title">ToDo（クエスト）を追加</h2>
+            <form id="questForm">
+              <div class="field-row">
+                <label for="questTitle">やること</label>
+                <input type="text" id="questTitle" class="input-box" placeholder="例：メール返信、ストレッチ、買い物" maxlength="80" required>
+              </div>
+              <div class="field-row-inline">
+                <div>
+                  <label for="questKind">種別</label>
+                  <select id="questKind" class="input-box">
+                    <option value="single">単発ToDo（+20 EXP）</option>
+                    <option value="daily">毎日デイリー（毎日自動復活）</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="questPriority">重要度</label>
+                  <select id="questPriority" class="input-box">
+                    <option value="normal">通常</option>
+                    <option value="high">重要（+30 EXP）</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-gold btn-block">クエストを追加する</button>
+            </form>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <h2>クエスト一覧</h2>
+              <button type="button" class="mini-action-btn" id="clearDoneQuestsBtn">完了した単発を整理</button>
+            </div>
+            <ul class="item-list" id="questList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 天気・ニュース（AI／総合）画面 -->
+      <section class="tab-panel" id="panel-news" aria-label="天気とニュース">
+        <div class="panel-inner">
+          <!-- 天気セクション -->
+          <div class="section-card">
+            <div class="section-title">
+              <h2>リアルタイム天気</h2>
+              <button type="button" class="mini-action-btn" id="refreshWeatherBtn">再取得</button>
+            </div>
+            <div class="field-row-inline">
+              <div>
+                <label for="citySelect">地域</label>
+                <select id="citySelect" class="input-box">
+                  <option value="35.6895,139.6917,東京">東京</option>
+                  <option value="35.4437,139.6380,横浜・神奈川">横浜・神奈川</option>
+                  <option value="43.0618,141.3545,札幌">札幌</option>
+                  <option value="38.2682,140.8694,仙台">仙台</option>
+                  <option value="35.1815,136.9066,名古屋">名古屋</option>
+                  <option value="35.0116,135.7681,京都">京都</option>
+                  <option value="34.6937,135.5023,大阪">大阪</option>
+                  <option value="34.3853,132.4553,広島">広島</option>
+                  <option value="33.5902,130.4017,福岡">福岡</option>
+                  <option value="26.2124,127.6809,那覇">那覇</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="button" class="btn btn-block" id="gpsWeatherBtn">現在地を使う</button>
+              </div>
+            </div>
+
+            <div class="weather-hero">
+              <div>
+                <div style="font-size:0.82rem; color:var(--text-sub);" id="weatherAreaName">東京</div>
+                <div class="weather-temp-main num" id="weatherCurrentTemp">--.-℃</div>
+                <div style="font-size:0.84rem;" id="weatherCurrentDesc">読み込み中...</div>
+              </div>
+              <div style="text-align:right; font-size:0.8rem; color:var(--text-sub);" class="num" id="weatherSubStats">
+                最高 --℃ / 最低 --℃<br>降水確率 --%
+              </div>
+            </div>
+
+            <div class="forecast-grid num" id="forecastGrid"></div>
+          </div>
+
+          <!-- ニュースセクション -->
+          <div class="section-card">
+            <div class="section-title">
+              <h2>最新ニュースボード</h2>
+              <button type="button" class="mini-action-btn" id="refreshNewsBtn">更新</button>
+            </div>
+            <div class="subtab-bar" role="tablist" aria-label="ニュースジャンル切り替え">
+              <button type="button" role="tab" class="subtab-btn is-selected" id="newsTabAi" data-news-cat="ai" aria-selected="true">AIニュース</button>
+              <button type="button" role="tab" class="subtab-btn" id="newsTabGeneral" data-news-cat="general" aria-selected="false">総合ニュース</button>
+            </div>
+            <p style="font-size:0.74rem; color:var(--text-sub); margin-bottom:8px;" id="newsStatusText">最新トピックスを取得しています...</p>
+            <ul class="news-list" id="newsList"></ul>
+            <div style="margin-top:10px; display:flex; gap:8px;">
+              <a id="externalNewsPortalLink" href="https://news.google.com/home?hl=ja&gl=JP&ceid=JP:ja" target="_blank" rel="noopener noreferrer" class="btn btn-block" style="text-decoration:none; font-size:0.82rem;">Googleニュースでさらに見る</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 設定・キャラ管理画面 -->
+      <section class="tab-panel" id="panel-settings" aria-label="設定とキャラクター管理">
+        <div class="panel-inner">
+          <!-- ホーム画面インストール案内 -->
+          <div class="section-card" id="pwaInstallCard" style="display:none;">
+            <h2 class="section-title">スマホのホーム画面に追加</h2>
+            <p style="font-size:0.82rem; color:var(--text-sub); margin-bottom:10px;">ワンタップでAndroidのホーム画面へ追加し、全画面アプリとして起動できます。</p>
+            <button type="button" class="btn btn-gold btn-block" id="pwaInstallBtn">ホーム画面にインストール</button>
+          </div>
+
+          <!-- 立ち絵画像管理（IndexedDB） -->
+          <div class="section-card">
+            <h2 class="section-title">キャラクター立ち絵設定</h2>
+            <p style="font-size:0.78rem; color:var(--text-sub); margin-bottom:10px;">
+              「基本（共通）」の1枚を登録するだけで全時間帯に表示されます。朝・夜・タップ反応用の差分も任意で追加できます（すべてスマホ本体内にのみ保存）。
+            </p>
+            <div class="slot-grid">
+              <div class="slot-box">
+                <strong style="font-size:0.8rem;">1. 基本（昼・共通）</strong>
+                <div class="slot-preview" id="preview-slot_base">未設定</div>
+                <input type="file" accept="image/*" class="file-input-hidden" id="file-slot_base" data-slot="slot_base">
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="mini-action-btn primary" style="flex:1;" data-pick="slot_base">選択</button>
+                  <button type="button" class="mini-action-btn" data-clear="slot_base">消去</button>
+                </div>
+              </div>
+              <div class="slot-box">
+                <strong style="font-size:0.8rem;">2. 朝用（任意）</strong>
+                <div class="slot-preview" id="preview-slot_morning">基本を使用</div>
+                <input type="file" accept="image/*" class="file-input-hidden" id="file-slot_morning" data-slot="slot_morning">
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="mini-action-btn" style="flex:1;" data-pick="slot_morning">選択</button>
+                  <button type="button" class="mini-action-btn" data-clear="slot_morning">消去</button>
+                </div>
+              </div>
+              <div class="slot-box">
+                <strong style="font-size:0.8rem;">3. 夜用（任意）</strong>
+                <div class="slot-preview" id="preview-slot_night">基本を使用</div>
+                <input type="file" accept="image/*" class="file-input-hidden" id="file-slot_night" data-slot="slot_night">
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="mini-action-btn" style="flex:1;" data-pick="slot_night">選択</button>
+                  <button type="button" class="mini-action-btn" data-clear="slot_night">消去</button>
+                </div>
+              </div>
+              <div class="slot-box">
+                <strong style="font-size:0.8rem;">4. タップ反応（任意）</strong>
+                <div class="slot-preview" id="preview-slot_tap">基本を使用</div>
+                <input type="file" accept="image/*" class="file-input-hidden" id="file-slot_tap" data-slot="slot_tap">
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="mini-action-btn" style="flex:1;" data-pick="slot_tap">選択</button>
+                  <button type="button" class="mini-action-btn" data-clear="slot_tap">消去</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="charaScaleRange">立ち絵の拡大率：<span class="num" id="charaScaleVal">100</span>%</label>
+              <input type="range" id="charaScaleRange" min="60" max="180" step="5" value="100">
+            </div>
+            <div class="field-row">
+              <label for="charaOffsetRange">立ち絵の上下位置：<span class="num" id="charaOffsetVal">0</span>%</label>
+              <input type="range" id="charaOffsetRange" min="-35" max="35" step="1" value="0">
+            </div>
+          </div>
+
+          <!-- 名前・呼び名カスタム -->
+          <div class="section-card">
+            <h2 class="section-title">名前・呼びかけ設定</h2>
+            <div class="field-row-inline">
+              <div>
+                <label for="charaNameInput">キャラ表示名</label>
+                <input type="text" id="charaNameInput" class="input-box" maxlength="30" value="ファム・スール">
+              </div>
+              <div>
+                <label for="playerNameInput">あなたの呼び名</label>
+                <input type="text" id="playerNameInput" class="input-box" maxlength="30" value="ダーリン">
+              </div>
+            </div>
+            <button type="button" class="btn btn-block" id="saveProfileBtn">名前設定を保存</button>
+          </div>
+
+          <!-- Gemini API 任意連携 -->
+          <div class="section-card">
+            <h2 class="section-title">Gemini API 連携（任意）</h2>
+            <p style="font-size:0.78rem; color:var(--text-sub); margin-bottom:10px;">
+              未設定でも固定セリフで全機能が使えます。Google AI Studio のAPIキーを入力すると「話しかける」で自由なAI会話が楽しめます（キーはこの端末内にのみ保存されます）。
+            </p>
+            <div class="field-row">
+              <label for="geminiKeyInput">Gemini API キー</label>
+              <input type="password" id="geminiKeyInput" class="input-box" placeholder="Google AI Studioで発行したキーを入力" autocomplete="off">
+            </div>
+            <div class="field-row">
+              <label for="geminiModelSelect">使用モデル</label>
+              <select id="geminiModelSelect" class="input-box">
+                <option value="gemini-2.5-flash">gemini-2.5-flash（推奨・高速／無料枠対応）</option>
+                <option value="gemini-flash-latest">gemini-flash-latest（最新Flash自動追従）</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro（高精度・有料／クレジット枠）</option>
+              </select>
+            </div>
+            <div class="field-row" style="flex-direction:row; align-items:center; gap:10px; min-height:36px;">
+              <input type="checkbox" id="shareContextCheck" style="width:24px; height:24px; flex-shrink:0;">
+              <label for="shareContextCheck" style="color:var(--text-ivory); font-weight:400;">AI会話時に今日の予定件数・ToDo状況を参照させる</label>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-gold" style="flex:1;" id="saveApiBtn">保存して接続テスト</button>
+              <button type="button" class="btn" id="clearApiBtn">キー消去</button>
+            </div>
+            <p style="font-size:0.78rem; color:var(--text-sub); margin-top:8px;" id="apiTestStatus"></p>
+          </div>
+
+          <!-- データバックアップ -->
+          <div class="section-card">
+            <h2 class="section-title">データ控え（書き出し・復元）</h2>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn" style="flex:1;" id="exportDataBtn">JSON書き出し</button>
+              <button type="button" class="btn" style="flex:1;" id="importDataBtn">JSON読み込み</button>
+              <input type="file" accept="application/json" class="file-input-hidden" id="importDataFile">
+            </div>
+          </div>
+
+          <!-- 非公式ファンツール表記 -->
+          <div class="disclaimer-box">
+            <strong>【非公式・個人利用専用ファンツール】</strong><br>
+            本アプリは個人がスマートフォン上でスケジュール・生活管理を楽しむために作成した非公式ポータルであり、原作ゲーム開発元・パブリッシャー各社とは一切関係ありません。登録した画像・予定・APIキーはお使いの端末ブラウザ内にのみ保存されます。
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 下部5タブナビゲーション -->
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button type="button" class="nav-btn is-active" data-tab="home" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">🍸</span>
+        <span>ホーム</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="schedule">
+        <span class="nav-icon" aria-hidden="true">📅</span>
+        <span>予定</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="quests">
+        <span class="nav-icon" aria-hidden="true">⚔️</span>
+        <span>ToDo</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="news">
+        <span class="nav-icon" aria-hidden="true">📰</span>
+        <span>天気・情報</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <span class="nav-icon" aria-hidden="true">⚙️</span>
+        <span>設定</span>
+      </button>
+    </nav>
+
+    <!-- 7日間ログインボーナスモーダル -->
+    <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+      <div class="modal-card">
+        <h2 class="section-title" id="loginModalTitle">パンデモニウム・ログインボーナス</h2>
+        <p style="font-size:0.84rem; color:var(--text-sub);" id="loginModalMessage">今日も会いに来てくれたんだね。さあ、特別な1杯を受け取って。</p>
+        <div class="stamp-grid num" id="stampGrid"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-gold" style="flex:1;" id="claimBonusBtn">今日の1杯を受け取る</button>
+          <button type="button" class="btn" id="closeLoginModalBtn">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'pandemonium_pocket_state_v1';
+      const API_KEY_STORAGE = 'pandemonium_pocket_gemini_key_v1';
+      const DB_NAME = 'PandemoniumPocketDB';
+      const STORE_NAME = 'characterImages';
+
+      // 日付文字列 YYYY-MM-DD（ローカル時刻基準）
+      function getLocalTodayStr(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const defaultState = {
+        charaName: 'ファム・スール',
+        playerName: 'ダーリン',
+        level: 1,
+        exp: 0,
+        tokens: 0,
+        streak: 0,
+        cycleDay: 0, // 0..7
+        lastClaimDate: '',
+        lastDailyResetDate: getLocalTodayStr(),
+        tapExpDate: getLocalTodayStr(),
+        tapExpCount: 0,
+        charaScale: 100,
+        charaOffsetY: 0,
+        cityValue: '35.6895,139.6917,東京',
+        customLat: null,
+        customLon: null,
+        customAreaName: '',
+        geminiModel: 'gemini-2.5-flash',
+        shareContext: false,
+        schedules: [],
+        quests: [
+          { id: 'q_init_1', title: '今日の予定と天気をチェックする', kind: 'daily', priority: 'normal', done: false },
+          { id: 'q_init_2', title: '水分補給をして一息つく', kind: 'daily', priority: 'normal', done: false }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
+            quests: Array.isArray(parsed.quests) ? parsed.quests : structuredClone(defaultState.quests)
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      let state = loadState();
+      let imageCache = {
+        slot_base: null,
+        slot_morning: null,
+        slot_night: null,
+        slot_tap: null
+      };
+      let isTapExpressionActive = false;
+      let tapTimer = null;
+      let latestWeatherSummary = null;
+      let currentNewsCat = 'ai';
+      let deferredInstallPrompt = null;
+      let lastObservedDate = getLocalTodayStr();
+
+      // デイリークエストの日付リセット判定
+      function checkDailyQuestReset() {
+        const today = getLocalTodayStr();
+        if (state.lastDailyResetDate !== today) {
+          state.quests.forEach((q) => {
+            if (q.kind === 'daily') q.done = false;
+          });
+          state.lastDailyResetDate = today;
+          state.tapExpDate = today;
+          state.tapExpCount = 0;
+          saveState();
+          return true;
+        }
+        return false;
+      }
+
+      // 常駐・復帰時の日付跨ぎ検知と画面一括更新
+      function handleDayRolloverIfNeeded() {
+        const today = getLocalTodayStr();
+        const didReset = checkDailyQuestReset();
+        if (didReset || lastObservedDate !== today) {
+          lastObservedDate = today;
+          renderHeaderStats();
+          renderSchedules();
+          renderQuests();
+          renderCharacterStage();
+        }
+      }
+
+      // トースト表示
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBar');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2400);
+      }
+
+      // 経験値加算＆レベルアップ
+      function gainExp(amount, tokenAdd = 0, reason = '') {
+        state.exp += amount;
+        state.tokens += tokenAdd;
+        let leveledUp = false;
+        while (state.exp >= state.level * 100) {
+          state.exp -= state.level * 100;
+          state.level += 1;
+          leveledUp = true;
+        }
+        saveState();
+        renderHeaderStats();
+        if (leveledUp) {
+          showToast(`親愛度ランクUP! Lv.${state.level} になった！`);
+          setDialogue(`ふふっ、親愛度が Lv.${state.level} に上がったよ、${state.playerName}。もっと私に夢中になってもいいんだよ？`);
+        } else if (reason) {
+          showToast(`${reason} (+${amount} EXP${tokenAdd ? ` / 乾杯+${tokenAdd}` : ''})`);
+        }
+      }
+
+      // 時間帯判定
+      function getTimePeriod(hour = new Date().getHours()) {
+        if (hour >= 5 && hour < 11) return { key: 'morning', label: 'モーニング' };
+        if (hour >= 11 && hour < 17) return { key: 'day', label: 'デイタイム' };
+        if (hour >= 17 && hour < 21) return { key: 'evening', label: 'トワイライト' };
+        return { key: 'night', label: 'バータイム' };
+      }
+
+      // 時計＆ステータス描画
+      function updateClockAndTheme() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        document.getElementById('clockTime').textContent = `${hh}:${mm}`;
+        document.getElementById('clockDate').textContent = `${now.getMonth() + 1}/${now.getDate()} (${days[now.getDay()]})`;
+
+        const period = getTimePeriod(now.getHours());
+        const shell = document.getElementById('appShell');
+        const prevPeriod = shell.getAttribute('data-time');
+        shell.setAttribute('data-time', period.key);
+        document.getElementById('timePeriodChip').textContent = period.label;
+        if (prevPeriod !== period.key) {
+          renderCharacterStage();
+        }
+        handleDayRolloverIfNeeded();
+      }
+
+      function renderHeaderStats() {
+        const needed = state.level * 100;
+        const pct = Math.min(100, Math.round((state.exp / needed) * 100));
+        document.getElementById('lvBadge').textContent = `親愛 Lv.${state.level}`;
+        document.getElementById('expFill').style.width = `${pct}%`;
+        document.getElementById('expProgressbar').setAttribute('aria-valuenow', String(pct));
+        document.getElementById('expText').textContent = `${state.exp} / ${needed} EXP`;
+        document.getElementById('streakLabel').textContent = `連続 ${Math.max(1, state.streak)}日`;
+        document.getElementById('tokenBadge').textContent = `乾杯 ${state.tokens}杯`;
+        document.getElementById('speakerNameLabel').textContent = state.charaName;
+
+        const today = getLocalTodayStr();
+        const unclaimed = state.lastClaimDate !== today;
+        const noticeEl = document.getElementById('loginBonusNotice');
+        const bonusBtn = document.getElementById('openLoginBonusBtn');
+        if (unclaimed) {
+          noticeEl.textContent = '受取可';
+          noticeEl.style.display = 'inline-block';
+          bonusBtn.classList.add('has-notice');
+        } else {
+          noticeEl.style.display = 'none';
+          bonusBtn.classList.remove('has-notice');
+        }
+
+        const todaySchedules = state.schedules.filter((s) => s.date === today);
+        const remainQuests = state.quests.filter((q) => !q.done);
+        document.getElementById('quickScheduleText').textContent = `今日の予定 ${todaySchedules.length}件`;
+        document.getElementById('quickQuestText').textContent = `残りToDo ${remainQuests.length}件`;
+      }
+
+      // 状況連動の固定セリフ生成（APIなしでも豊かな反応）
+      function pickContextualDialogue(trigger = 'auto') {
+        const p = state.playerName;
+        const today = getLocalTodayStr();
+        const todayScheds = state.schedules.filter((s) => s.date === today);
+        const remainQuests = state.quests.filter((q) => !q.done);
+        const period = getTimePeriod().key;
+
+        if (trigger === 'head') {
+          const lines = [
+            `あっ…角のあたりを撫でるのは反則だよ、${p}。くすぐったいじゃない。`,
+            `ふふ、そんなに優しく撫でられたら、今日は帰してあげなくなるよ？`,
+            `こら、髪が乱れるでしょ…もう、${p}だから許してあげるけど。`
+          ];
+          return lines[Math.floor(Math.random() * lines.length)];
+        }
+        if (trigger === 'face') {
+          const lines = [
+            `ちりんっ…首元の鈴、鳴らしたね？私を呼んだってことは、付き合ってくれるんだよね、${p}。`,
+            `そんなに見つめてどうしたの、${p}？私の顔、そんなに好き？`,
+            `ふふっ、目が合ったね。よそ見なんてさせないよ。`
+          ];
+          return lines[Math.floor(Math.random() * lines.length)];
+        }
+        if (trigger === 'hand') {
+          const lines = [
+            `そのグラスはとっておきの1杯だよ。今日のクエストが終わったら一緒に乾杯しようね、${p}。`,
+            `手、繋ぎたいの？…いいよ、ほら、離さないでね。`,
+            `飲み比べ勝負は夜のお楽しみ。今はまず${p}の今日を応援してあげる。`
+          ];
+          return lines[Math.floor(Math.random() * lines.length)];
+        }
+
+        const pool = [];
+        if (period === 'morning') {
+          pool.push(
+            `おはよう、${p}。眠気覚ましの1杯…はまだ早いかな。今日も無事に戻ってきてね。`,
+            `朝から私の顔を見に来てくれるなんて嬉しいな。今日もいい1日にしようね、${p}。`
+          );
+        } else if (period === 'day') {
+          pool.push(
+            `お疲れさま、${p}。午後の調子はどう？無理しすぎて倒れたりしないでよ？`,
+            `昼間のバーは静かだけど、${p}が覗きに来てくれるだけで退屈しないよ。`
+          );
+        } else if (period === 'evening') {
+          pool.push(
+            `夕方だね、${p}。そろそろバーの仕込みの時間だよ。やり残したことはない？`,
+            `今日もここまでよく頑張ったね、${p}。あと少し、私がついてるよ。`
+          );
+        } else {
+          pool.push(
+            `おかえり、${p}。パンデモニウムの夜はこれからだよ…ゆっくりしていってね。`,
+            `今日もお疲れさま、${p}。今夜は私とゆっくり乾杯しようか。`,
+            `夜更かししすぎると魂まで酔っちゃうよ？明日の準備を済ませたらちゃんと休むんだよ、${p}。`
+          );
+        }
+
+        if (todayScheds.length > 0) {
+          const first = todayScheds[0];
+          pool.push(`今日は「${first.title}」の予定が入ってるよ、${p}。忘れ物はない？`);
+        }
+        if (remainQuests.length > 0) {
+          pool.push(`残りのクエストはあと ${remainQuests.length} 件だね。片付けたらたっぷり褒めてあげるよ、${p}！`);
+        } else {
+          pool.push(`今日のクエスト、全部クリアじゃない！さすが私の${p}、ご褒美の1杯をあげる！`);
+        }
+        if (latestWeatherSummary && latestWeatherSummary.rainProb >= 50) {
+          pool.push(`今日は降水確率が ${latestWeatherSummary.rainProb}% みたい。傘を忘れないでね、${p}。`);
+        }
+
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function setDialogue(text) {
+        document.getElementById('dialogueText').textContent = text;
+      }
+
+      // IndexedDB キャラクター画像管理
+      function openImageDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveImageSlot(slotKey, dataUrl) {
+        const db = await openImageDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(dataUrl, slotKey);
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => {
+            db.close();
+            reject(tx.error);
+          };
+        });
+      }
+
+      async function deleteImageSlot(slotKey) {
+        const db = await openImageDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(slotKey);
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => {
+            db.close();
+            reject(tx.error);
+          };
+        });
+      }
+
+      async function loadAllImageSlots() {
+        try {
+          const db = await openImageDB();
+          const keys = ['slot_base', 'slot_morning', 'slot_night', 'slot_tap'];
+          await Promise.all(
+            keys.map(
+              (k) =>
+                new Promise((resolve) => {
+                  const tx = db.transaction(STORE_NAME, 'readonly');
+                  const req = tx.objectStore(STORE_NAME).get(k);
+                  req.onsuccess = () => {
+                    imageCache[k] = req.result || null;
+                    resolve();
+                  };
+                  req.onerror = () => resolve();
+                })
+            )
+          );
+          db.close();
+        } catch {
+          // プライベートブラウズ等でIndexedDB不可の場合もメモリ上で動作継続
+        }
+        renderCharacterStage();
+        renderSlotPreviews();
+      }
+
+      // 画像を長辺1600px以内に透過保持リサイズ
+      function resizeImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 1600;
+              let { width, height } = img;
+              if (width <= maxSide && height <= maxSide && file.size <= 2500000) {
+                resolve(reader.result);
+                return;
+              }
+              const ratio = Math.min(maxSide / width, maxSide / height, 1);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              const isPngOrWebp = /image\/(png|webp)/i.test(file.type);
+              resolve(canvas.toDataURL(isPngOrWebp ? 'image/png' : 'image/jpeg', 0.9));
+            };
+            img.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+            img.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error('ファイル読み取りエラー'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function getActiveCharaSrc() {
+        if (isTapExpressionActive && imageCache.slot_tap) {
+          return imageCache.slot_tap;
+        }
+        const period = getTimePeriod().key;
+        if (period === 'morning' && imageCache.slot_morning) return imageCache.slot_morning;
+        if ((period === 'night' || period === 'evening') && imageCache.slot_night) return imageCache.slot_night;
+        return imageCache.slot_base || imageCache.slot_morning || imageCache.slot_night || null;
+      }
+
+      function renderCharacterStage() {
+        const src = getActiveCharaSrc();
+        const imgEl = document.getElementById('charaImage');
+        const phEl = document.getElementById('charaPlaceholder');
+        if (src) {
+          imgEl.src = src;
+          imgEl.style.display = 'block';
+          imgEl.style.transform = `translateY(${state.charaOffsetY}%) scale(${state.charaScale / 100})`;
+          phEl.style.display = 'none';
+        } else {
+          imgEl.removeAttribute('src');
+          imgEl.style.display = 'none';
+          phEl.style.display = 'flex';
+        }
+      }
+
+      function renderSlotPreviews() {
+        const labels = {
+          slot_base: '未設定',
+          slot_morning: '基本を使用',
+          slot_night: '基本を使用',
+          slot_tap: '基本を使用'
+        };
+        Object.keys(labels).forEach((slotKey) => {
+          const box = document.getElementById(`preview-${slotKey}`);
+          if (!box) return;
+          box.textContent = '';
+          if (imageCache[slotKey]) {
+            const thumb = document.createElement('img');
+            thumb.src = imageCache[slotKey];
+            thumb.alt = '登録済みプレビュー';
+            box.appendChild(thumb);
+          } else {
+            box.textContent = labels[slotKey];
+          }
+        });
+      }
+
+      // 部位タップ処理
+      function handleCharaTap(zone, clientX, clientY) {
+        setDialogue(pickContextualDialogue(zone));
+
+        const imgEl = document.getElementById('charaImage');
+        imgEl.classList.remove('is-bounce');
+        void imgEl.offsetWidth;
+        imgEl.classList.add('is-bounce');
+
+        if (imageCache.slot_tap) {
+          isTapExpressionActive = true;
+          renderCharacterStage();
+          if (tapTimer) clearTimeout(tapTimer);
+          tapTimer = setTimeout(() => {
+            isTapExpressionActive = false;
+            renderCharacterStage();
+          }, 1600);
+        }
+
+        const today = getLocalTodayStr();
+        if (state.tapExpDate !== today) {
+          state.tapExpDate = today;
+          state.tapExpCount = 0;
+        }
+        let label = '♥';
+        if (state.tapExpCount < 5) {
+          state.tapExpCount += 1;
+          gainExp(2, 0, '');
+          label = '♥ +2 EXP';
+        }
+
+        const stage = document.querySelector('.home-stage');
+        const rect = stage.getBoundingClientRect();
+        const fx = document.createElement('span');
+        fx.className = 'tap-effect';
+        fx.textContent = label;
+        fx.style.left = `${Math.max(40, Math.min(rect.width - 40, clientX - rect.left))}px`;
+        fx.style.top = `${Math.max(40, Math.min(rect.height - 80, clientY - rect.top))}px`;
+        stage.appendChild(fx);
+        setTimeout(() => fx.remove(), 920);
+      }
+
+      // ログインボーナス描画＆受け取り
+      const BONUS_REWARDS = [
+        { day: 1, exp: 30, token: 1, title: 'ウェルカムショット' },
+        { day: 2, exp: 35, token: 1, title: '琥珀のカクテル' },
+        { day: 3, exp: 40, token: 1, title: '深紅のベルベット' },
+        { day: 4, exp: 45, token: 2, title: '宵闇のスピリッツ' },
+        { day: 5, exp: 50, token: 2, title: '悪魔の秘蔵酒' },
+        { day: 6, exp: 60, token: 2, title: 'ムーンライトグラス' },
+        { day: 7, exp: 100, token: 5, title: 'パンデモニウム特選杯' }
+      ];
+
+      function renderLoginModal() {
+        const today = getLocalTodayStr();
+        const claimedToday = state.lastClaimDate === today;
+        const currentStep = state.cycleDay; // 0..7
+        const nextDayNum = claimedToday ? currentStep : (currentStep % 7) + 1;
+
+        const grid = document.getElementById('stampGrid');
+        grid.innerHTML = BONUS_REWARDS.map((r) => {
+          const isClaimed = claimedToday ? r.day <= currentStep : r.day <= currentStep % 7;
+          const isNext = !claimedToday && r.day === nextDayNum;
+          const cls = [
+            'stamp-cell',
+            r.day === 7 ? 'day-7' : '',
+            isClaimed ? 'is-claimed' : '',
+            isNext ? 'is-next' : ''
+          ].filter(Boolean).join(' ');
+          return `
+            <div class="${cls}">
+              <div>${r.day}日目</div>
+              <div class="stamp-mark">${isClaimed ? '🍸済' : '🥃'}</div>
+              <div>+${r.exp} EXP</div>
+            </div>
+          `;
+        }).join('');
+
+        const btn = document.getElementById('claimBonusBtn');
+        const msg = document.getElementById('loginModalMessage');
+        if (claimedToday) {
+          btn.disabled = true;
+          btn.textContent = '本日のボーナス受取済';
+          btn.style.opacity = '0.6';
+          msg.textContent = `今日はもう受け取り済みだよ、${state.playerName}。また明日も絶対に来てね？`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = `${nextDayNum}日目の1杯を受け取る`;
+          btn.style.opacity = '1';
+          msg.textContent = `今日も会いに来てくれたんだね、${state.playerName}。さあ、今日の1杯を受け取って！`;
+        }
+      }
+
+      function claimLoginBonus() {
+        const today = getLocalTodayStr();
+        if (state.lastClaimDate === today) return;
+
+        // 連続ログイン判定
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yStr = getLocalTodayStr(yesterday);
+        if (state.lastClaimDate === yStr) {
+          state.streak += 1;
+        } else {
+          state.streak = 1;
+        }
+
+        const nextDay = (state.cycleDay % 7) + 1;
+        state.cycleDay = nextDay;
+        state.lastClaimDate = today;
+        const reward = BONUS_REWARDS[nextDay - 1];
+        saveState();
+
+        gainExp(reward.exp, reward.token, `ログインボーナス（${reward.title}）`);
+        setDialogue(`ログイン${state.streak}日目だね、${state.playerName}！「${reward.title}」を用意しておいたよ。今日も私と過ごそうね。`);
+        renderLoginModal();
+      }
+
+      // 予定（スケジュール）管理
+      function renderSchedules() {
+        const listEl = document.getElementById('scheduleList');
+        const today = getLocalTodayStr();
+        const sorted = [...state.schedules].sort((a, b) => {
+          const ka = `${a.date} ${a.time || '99:99'}`;
+          const kb = `${b.date} ${b.time || '99:99'}`;
+          return ka.localeCompare(kb);
+        });
+
+        document.getElementById('scheduleCountBadge').textContent = `${sorted.length}件`;
+        renderHeaderStats();
+
+        if (sorted.length === 0) {
+          listEl.innerHTML = '<li class="empty-note">登録されている予定はありません。上のフォームから追加できます。</li>';
+          return;
+        }
+
+        listEl.innerHTML = sorted.map((item) => {
+          const isToday = item.date === today;
+          const badge = isToday
+            ? '<span class="tag-badge important">今日</span>'
+            : `<span class="tag-badge num">${escapeHtml(item.date)}</span>`;
+          const timeHtml = item.time ? `<span class="num">${escapeHtml(item.time)}</span>` : '';
+          return `
+            <li class="list-item">
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(item.title)}</div>
+                <div class="item-meta">${badge}${timeHtml}</div>
+              </div>
+              <button type="button" class="icon-btn" data-del-sched="${escapeHtml(item.id)}" aria-label="予定を削除">削除</button>
+            </li>
+          `;
+        }).join('');
+      }
+
+      // ToDo（クエスト）管理
+      function renderQuests() {
+        const listEl = document.getElementById('questList');
+        renderHeaderStats();
+
+        if (state.quests.length === 0) {
+          listEl.innerHTML = '<li class="empty-note">クエストはありません。やることを追加してEXPを貯めましょう！</li>';
+          return;
+        }
+
+        const sorted = [...state.quests].sort((a, b) => Number(a.done) - Number(b.done));
+        listEl.innerHTML = sorted.map((q) => {
+          const kindTag = q.kind === 'daily'
+            ? '<span class="tag-badge daily">毎日</span>'
+            : '<span class="tag-badge">単発</span>';
+          const prioTag = q.priority === 'high'
+            ? '<span class="tag-badge important">重要 +30EXP</span>'
+            : '<span class="tag-badge num">+20EXP</span>';
+          const doneTag = q.done ? '<span class="tag-badge done-tag">✓ 達成済</span>' : '';
+          return `
+            <li class="list-item ${q.done ? 'is-done' : ''}">
+              <button type="button" class="icon-btn check-btn" data-toggle-quest="${escapeHtml(q.id)}" aria-label="${q.done ? '未完了に戻す' : 'クエスト達成にする'}">
+                ${q.done ? '✓済' : '達成'}
+              </button>
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(q.title)}</div>
+                <div class="item-meta">${kindTag}${prioTag}${doneTag}</div>
+              </div>
+              <button type="button" class="icon-btn" data-del-quest="${escapeHtml(q.id)}" aria-label="クエストを削除">削除</button>
+            </li>
+          `;
+        }).join('');
+      }
+
+      // 天気予報（Open-Meteo 無料・キー不要・CORS対応）
+      function decodeWeatherCode(code) {
+        if (code === 0) return { icon: '☀️', text: '快晴' };
+        if (code <= 2) return { icon: '🌤️', text: '晴れ時々くもり' };
+        if (code === 3) return { icon: '☁️', text: 'くもり' };
+        if (code <= 48) return { icon: '🌫️', text: '霧・もや' };
+        if (code <= 57) return { icon: '🌦️', text: '霧雨' };
+        if (code <= 67) return { icon: '☔', text: '雨' };
+        if (code <= 77) return { icon: '❄️', text: '雪' };
+        if (code <= 82) return { icon: '🌧️', text: 'にわか雨' };
+        return { icon: '⛈️', text: '雷雨' };
+      }
+
+      async function fetchWeather() {
+        let lat, lon, areaName;
+        if (state.customLat !== null && state.customLon !== null) {
+          lat = state.customLat;
+          lon = state.customLon;
+          areaName = state.customAreaName || '現在地';
+        } else {
+          const parts = state.cityValue.split(',');
+          lat = parts[0];
+          lon = parts[1];
+          areaName = parts[2] || '東京';
+        }
+
+        document.getElementById('weatherAreaName').textContent = areaName;
+        document.getElementById('weatherCurrentDesc').textContent = '天気データを取得中...';
+
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=4`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('天気API応答エラー');
+          const data = await res.json();
+
+          const curTemp = Math.round(Number(data.current.temperature_2m) * 10) / 10;
+          const curInfo = decodeWeatherCode(Number(data.current.weather_code));
+          const maxT = Math.round(Number(data.daily.temperature_2m_max[0]) || 0);
+          const minT = Math.round(Number(data.daily.temperature_2m_min[0]) || 0);
+          const rainP = Math.round(Number(data.daily.precipitation_probability_max?.[0]) || 0);
+
+          latestWeatherSummary = { temp: curTemp, text: curInfo.text, rainProb: rainP, area: areaName };
+
+          document.getElementById('weatherCurrentTemp').textContent = `${curInfo.icon} ${curTemp}℃`;
+          document.getElementById('weatherCurrentDesc').textContent = curInfo.text;
+          document.getElementById('weatherSubStats').innerHTML = `最高 ${maxT}℃ / 最低 ${minT}℃<br>降水確率 ${rainP}%`;
+          document.getElementById('miniWeatherText').textContent = `${curInfo.icon} ${curTemp}℃`;
+
+          const cells = [];
+          for (let i = 1; i <= 3; i += 1) {
+            if (!data.daily.time[i]) continue;
+            const dStr = String(data.daily.time[i]).slice(5).replace('-', '/');
+            const wInfo = decodeWeatherCode(Number(data.daily.weather_code[i]));
+            const hi = Math.round(Number(data.daily.temperature_2m_max[i]) || 0);
+            const lo = Math.round(Number(data.daily.temperature_2m_min[i]) || 0);
+            const rp = Math.round(Number(data.daily.precipitation_probability_max?.[i]) || 0);
+            cells.push(`
+              <div class="forecast-cell">
+                <div>${escapeHtml(dStr)}</div>
+                <div style="font-size:1.2rem; margin:2px 0;">${wInfo.icon}</div>
+                <div>${hi}℃ / ${lo}℃</div>
+                <div style="color:var(--text-sub);">降水 ${rp}%</div>
+              </div>
+            `);
+          }
+          document.getElementById('forecastGrid').innerHTML = cells.join('');
+        } catch {
+          document.getElementById('weatherCurrentDesc').textContent = 'オフラインまたは取得失敗（再取得をお試しください）';
+        }
+      }
+
+      // ニュース取得（AIニュース／総合ニュース 2タブ・2段階フォールバック＋15分端末キャッシュ）
+      const NEWS_SOURCES = {
+        ai: {
+          label: 'AIニュース',
+          feeds: [
+            { url: 'https://rss.itmedia.co.jp/rss/2.0/aiplus.xml', source: 'ITmedia AI+' },
+            { url: 'https://zenn.dev/topics/ai/feed', source: 'Zenn AI' }
+          ],
+          portalUrl: 'https://news.google.com/search?q=AI%20%E4%BA%BA%E5%B7%A5%E7%9F%A5%E8%83%BD&hl=ja&gl=JP&ceid=JP%3Aja'
+        },
+        general: {
+          label: '総合ニュース',
+          feeds: [
+            { url: 'https://www.nhk.or.jp/rss/news/cat0.xml', source: 'NHK 主要ニュース' }
+          ],
+          portalUrl: 'https://news.google.com/home?hl=ja&gl=JP&ceid=JP:ja'
+        }
+      };
+
+      function sanitizeHttpUrl(rawUrl) {
+        try {
+          const u = new URL(rawUrl);
+          if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+          return '#';
+        } catch {
+          return '#';
+        }
+      }
+
+      function parseXmlFeedItems(xmlText, sourceName) {
+        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        const rssItems = Array.from(doc.querySelectorAll('item'));
+        const entries = rssItems.length > 0 ? rssItems : Array.from(doc.querySelectorAll('entry'));
+        return entries.slice(0, 10).map((node) => {
+          const title = node.querySelector('title')?.textContent?.trim() || '無題の記事';
+          const linkNode = node.querySelector('link');
+          const rawLink = linkNode?.getAttribute('href') || linkNode?.textContent?.trim() || '#';
+          const pub = node.querySelector('pubDate, published, updated')?.textContent?.trim() || '';
+          return { title, link: sanitizeHttpUrl(rawLink), pubDate: pub, source: sourceName };
+        });
+      }
+
+      async function fetchSingleFeed(feedObj) {
+        // 第1手段: rss2json CORS API
+        try {
+          const api1 = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedObj.url)}`;
+          const res1 = await fetch(api1);
+          if (res1.ok) {
+            const j = await res1.json();
+            if (j.status === 'ok' && Array.isArray(j.items) && j.items.length > 0) {
+              return j.items.slice(0, 10).map((it) => ({
+                title: it.title || '無題の記事',
+                link: sanitizeHttpUrl(it.link),
+                pubDate: it.pubDate || '',
+                source: feedObj.source
+              }));
+            }
+          }
+        } catch {
+          // 第2手段へフォールバック
+        }
+
+        // 第2手段: AllOrigins Raw XML + DOMParser
+        const api2 = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedObj.url)}`;
+        const res2 = await fetch(api2);
+        if (!res2.ok) throw new Error('RSS取得エラー');
+        const xmlText = await res2.text();
+        return parseXmlFeedItems(xmlText, feedObj.source);
+      }
+
+      function formatShortDate(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr.replace(/-/g, '/'));
+        if (Number.isNaN(d.getTime())) return dateStr.slice(0, 16);
+        const mm = d.getMonth() + 1;
+        const dd = d.getDate();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${mm}/${dd} ${hh}:${mi}`;
+      }
+
+      async function loadNews(category, forceRefresh = false) {
+        currentNewsCat = category;
+        const cfg = NEWS_SOURCES[category];
+        document.getElementById('externalNewsPortalLink').href = cfg.portalUrl;
+
+        const cacheKey = `pandemonium_news_cache_${category}`;
+        const statusEl = document.getElementById('newsStatusText');
+        const listEl = document.getElementById('newsList');
+
+        if (!forceRefresh) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+            if (cached && Date.now() - cached.ts < 15 * 60 * 1000 && Array.isArray(cached.items) && cached.items.length > 0) {
+              renderNewsItems(cached.items);
+              statusEl.textContent = `${cfg.label}（キャッシュ表示・更新ボタンで最新取得）`;
+              return;
+            }
+          } catch {
+            // キャッシュ破損時は再取得
+          }
+        }
+
+        statusEl.textContent = `${cfg.label}を取得しています...`;
+        listEl.innerHTML = '<li class="empty-note">ニュースを読み込み中...</li>';
+
+        try {
+          const results = await Promise.allSettled(cfg.feeds.map((f) => fetchSingleFeed(f)));
+          if (currentNewsCat !== category) return;
+          const merged = [];
+          results.forEach((r) => {
+            if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+              merged.push(...r.value);
+            }
+          });
+
+          if (merged.length === 0) throw new Error('記事ゼロ');
+          const topItems = merged.slice(0, 12);
+          localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: topItems }));
+          renderNewsItems(topItems);
+          const now = new Date();
+          statusEl.textContent = `${cfg.label}（${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')} 取得）`;
+        } catch {
+          if (currentNewsCat !== category) return;
+          listEl.innerHTML = '<li class="empty-note">現在フィードサーバーが混雑しているかオフラインです。下のボタンからGoogleニュースを直接開けます。</li>';
+          statusEl.textContent = 'フィード取得に失敗しました';
+        }
+      }
+
+      function renderNewsItems(items) {
+        const listEl = document.getElementById('newsList');
+        listEl.innerHTML = items.map((it) => `
+          <li>
+            <a class="news-link" href="${escapeHtml(it.link)}" target="_blank" rel="noopener noreferrer">
+              <div class="news-title">${escapeHtml(it.title)}</div>
+              <div class="news-meta">
+                <span>${escapeHtml(it.source)}</span>
+                <span class="num">${escapeHtml(formatShortDate(it.pubDate))}</span>
+              </div>
+            </a>
+          </li>
+        `).join('');
+      }
+
+      // Gemini API 会話（テキストのみ送信・キャラ画像は一切送信しない）
+      async function askGeminiCharacter(userMessage) {
+        const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        if (!apiKey) {
+          setDialogue(`（設定タブでGemini APIキーを登録すると自由会話ができるよ、${state.playerName}！）` + ' ' + pickContextualDialogue('auto'));
+          return;
+        }
+
+        const sendBtn = document.getElementById('chatSendBtn');
+        sendBtn.disabled = true;
+        setDialogue('……（グラスを傾けながら考えている）');
+
+        let contextNote = '';
+        if (state.shareContext) {
+          const today = getLocalTodayStr();
+          const todaySchedCount = state.schedules.filter((s) => s.date === today).length;
+          const remainQuestCount = state.quests.filter((q) => !q.done).length;
+          contextNote = `現在の時間帯:${getTimePeriod().label} / 今日の予定件数:${todaySchedCount}件 / 未完了ToDo件数:${remainQuestCount}件 / 親愛度Lv:${state.level}。`;
+        }
+
+        const sysInstruction = [
+          `あなたは地獄のバーでプレイヤーを深く愛して出迎える悪魔のパートナー「${state.charaName}」として振る舞ってください。`,
+          `相手のことは「${state.playerName}」と呼び、親密で少し小悪魔的かつ相手を気遣う口調（2〜3文・110文字以内）で返答してください。`,
+          contextNote
+        ].filter(Boolean).join(' ');
+
+        try {
+          const model = encodeURIComponent(state.geminiModel || 'gemini-2.5-flash');
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysInstruction }] },
+              contents: [{ role: 'user', parts: [{ text: userMessage }] }],
+              generationConfig: { maxOutputTokens: 220, temperature: 0.85 }
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          setDialogue(reply || `ふふ、ちょっと聞き取れなかったよ、${state.playerName}。もう一度聞かせて？`);
+        } catch (err) {
+          setDialogue(`通信がうまく繋がらなかったみたい（${err.message}）。設定タブのAPIキーやモデル設定を見てみてね、${state.playerName}。`);
+        } finally {
+          sendBtn.disabled = false;
+        }
+      }
+
+      // APIキー保存＆モデル一覧取得テスト
+      async function saveAndTestGeminiKey() {
+        const keyInput = document.getElementById('geminiKeyInput');
+        const statusEl = document.getElementById('apiTestStatus');
+        const key = keyInput.value.trim();
+        state.geminiModel = document.getElementById('geminiModelSelect').value;
+        state.shareContext = document.getElementById('shareContextCheck').checked;
+        saveState();
+
+        if (!key) {
+          statusEl.textContent = '設定を保存しました（APIキー未入力のため固定セリフモードで動作します）。';
+          return;
+        }
+
+        localStorage.setItem(API_KEY_STORAGE, key);
+        statusEl.textContent = 'API接続テストを実行しています...';
+
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+            headers: { 'x-goog-api-key': key }
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const available = (data.models || [])
+            .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map((m) => m.name.replace(/^models\//, ''))
+            .filter((name) => /gemini/i.test(name));
+
+          if (available.length > 0) {
+            const sel = document.getElementById('geminiModelSelect');
+            const currentVal = state.geminiModel;
+            const preferred = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-pro'];
+            const mergedModels = Array.from(new Set([...preferred.filter((p) => available.includes(p)), ...available.slice(0, 12)]));
+            sel.innerHTML = mergedModels.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+            if (mergedModels.includes(currentVal)) {
+              sel.value = currentVal;
+            } else {
+              sel.value = mergedModels[0];
+              state.geminiModel = mergedModels[0];
+              saveState();
+            }
+          }
+          statusEl.textContent = '接続成功！ホーム画面の「話しかける」からAI会話が使えます。';
+          showToast('Gemini API 接続に成功しました！');
+        } catch (err) {
+          statusEl.textContent = `接続エラー（${err.message}）：APIキーまたは通信状態をお確かめください。`;
+        }
+      }
+
+      // タブ切り替え
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('is-active'));
+        const target = document.getElementById(`panel-${tabName}`);
+        if (target) target.classList.add('is-active');
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('is-active', active);
+          if (active) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        if (tabName === 'news') {
+          loadNews(currentNewsCat, false);
+        }
+      }
+
+      // イベント登録＆初期化
+      function bindEvents() {
+        // ボトムナビ
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        // クイックバナー遷移
+        document.getElementById('headerWeatherBtn').addEventListener('click', () => switchTab('news'));
+        document.getElementById('quickScheduleBtn').addEventListener('click', () => switchTab('schedule'));
+        document.getElementById('quickQuestBtn').addEventListener('click', () => switchTab('quests'));
+        document.getElementById('placeholderSetImgBtn').addEventListener('click', () => switchTab('settings'));
+
+        // ログボモーダル
+        const loginModal = document.getElementById('loginModal');
+        document.getElementById('openLoginBonusBtn').addEventListener('click', () => {
+          renderLoginModal();
+          loginModal.classList.add('is-open');
+        });
+        document.getElementById('closeLoginModalBtn').addEventListener('click', () => {
+          loginModal.classList.remove('is-open');
+        });
+        document.getElementById('claimBonusBtn').addEventListener('click', claimLoginBonus);
+
+        // タップゾーン
+        document.querySelectorAll('.tap-zone-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX || rect.left + rect.width / 2;
+            const y = e.clientY || rect.top + rect.height / 2;
+            handleCharaTap(btn.getAttribute('data-zone'), x, y);
+          });
+        });
+
+        // セリフ＆会話
+        document.getElementById('nextLineBtn').addEventListener('click', () => {
+          setDialogue(pickContextualDialogue('auto'));
+        });
+        document.getElementById('toggleChatBtn').addEventListener('click', () => {
+          const form = document.getElementById('chatInlineForm');
+          form.classList.toggle('is-open');
+          if (form.classList.contains('is-open')) {
+            document.getElementById('chatInput').focus();
+          }
+        });
+        document.getElementById('chatInlineForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('chatInput');
+          const text = input.value.trim();
+          if (!text) return;
+          input.value = '';
+          askGeminiCharacter(text);
+        });
+
+        // 予定追加・削除
+        document.getElementById('schedDate').value = getLocalTodayStr();
+        document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const date = document.getElementById('schedDate').value;
+          const time = document.getElementById('schedTime').value;
+          const title = document.getElementById('schedTitle').value.trim();
+          if (!date || !title) return;
+          state.schedules.push({
+            id: `sch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            date,
+            time,
+            title
+          });
+          saveState();
+          document.getElementById('schedTitle').value = '';
+          renderSchedules();
+          showToast('予定を登録しました');
+        });
+
+        document.getElementById('scheduleList').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-del-sched]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-del-sched');
+          state.schedules = state.schedules.filter((s) => s.id !== id);
+          saveState();
+          renderSchedules();
+        });
+
+        // ToDo（クエスト）追加・達成・削除
+        document.getElementById('questForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('questTitle').value.trim();
+          const kind = document.getElementById('questKind').value;
+          const priority = document.getElementById('questPriority').value;
+          if (!title) return;
+          state.quests.unshift({
+            id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            kind,
+            priority,
+            done: false
+          });
+          saveState();
+          document.getElementById('questTitle').value = '';
+          renderQuests();
+          showToast('クエストを追加しました');
+        });
+
+        document.getElementById('questList').addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-toggle-quest]');
+          if (toggleBtn) {
+            const id = toggleBtn.getAttribute('data-toggle-quest');
+            const target = state.quests.find((q) => q.id === id);
+            if (!target) return;
+            const wasDone = target.done;
+            target.done = !target.done;
+
+            let canReward = false;
+            const today = getLocalTodayStr();
+            if (!wasDone && target.done) {
+              if (target.kind === 'daily') {
+                if (target.lastRewardedDate !== today) {
+                  target.lastRewardedDate = today;
+                  canReward = true;
+                }
+              } else if (!target.rewarded) {
+                target.rewarded = true;
+                canReward = true;
+              }
+            }
+
+            saveState();
+            renderQuests();
+            if (canReward) {
+              const expGain = target.priority === 'high' ? 30 : 20;
+              gainExp(expGain, 1, 'QUEST CLEAR!');
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-del-quest]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-del-quest');
+            state.quests = state.quests.filter((q) => q.id !== id);
+            saveState();
+            renderQuests();
+          }
+        });
+
+        document.getElementById('clearDoneQuestsBtn').addEventListener('click', () => {
+          state.quests = state.quests.filter((q) => !(q.done && q.kind === 'single'));
+          saveState();
+          renderQuests();
+          showToast('完了済みの単発クエストを整理しました');
+        });
+
+        // 天気・地域変更・現在地GPS
+        const citySelect = document.getElementById('citySelect');
+        function syncCitySelectUi() {
+          let gpsOpt = citySelect.querySelector('option[value="__gps__"]');
+          if (state.customLat !== null && state.customLon !== null) {
+            if (!gpsOpt) {
+              gpsOpt = document.createElement('option');
+              gpsOpt.value = '__gps__';
+              gpsOpt.textContent = '現在地（GPS設定中）';
+              citySelect.prepend(gpsOpt);
+            }
+            citySelect.value = '__gps__';
+          } else {
+            if (gpsOpt) gpsOpt.remove();
+            citySelect.value = state.cityValue;
+          }
+        }
+        syncCitySelectUi();
+        citySelect.addEventListener('change', () => {
+          if (citySelect.value === '__gps__') return;
+          state.cityValue = citySelect.value;
+          state.customLat = null;
+          state.customLon = null;
+          state.customAreaName = '';
+          syncCitySelectUi();
+          saveState();
+          fetchWeather();
+        });
+        document.getElementById('refreshWeatherBtn').addEventListener('click', fetchWeather);
+        document.getElementById('gpsWeatherBtn').addEventListener('click', () => {
+          if (!navigator.geolocation) {
+            showToast('このブラウザでは位置情報が利用できません');
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              state.customLat = Math.round(pos.coords.latitude * 1000) / 1000;
+              state.customLon = Math.round(pos.coords.longitude * 1000) / 1000;
+              state.customAreaName = '現在地';
+              syncCitySelectUi();
+              saveState();
+              fetchWeather();
+              showToast('現在地の天気を取得しました');
+            },
+            () => showToast('位置情報の取得が許可されませんでした')
+          );
+        });
+
+        // ニュースタブ切替
+        document.querySelectorAll('[data-news-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = btn.getAttribute('data-news-cat');
+            document.querySelectorAll('[data-news-cat]').forEach((b) => {
+              const sel = b === btn;
+              b.classList.toggle('is-selected', sel);
+              b.setAttribute('aria-selected', sel ? 'true' : 'false');
+            });
+            loadNews(cat, false);
+          });
+        });
+        document.getElementById('refreshNewsBtn').addEventListener('click', () => loadNews(currentNewsCat, true));
+
+        // 立ち絵スロット選択・消去・位置調整
+        document.querySelectorAll('[data-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slot = btn.getAttribute('data-pick');
+            document.getElementById(`file-${slot}`)?.click();
+          });
+        });
+
+        document.querySelectorAll('input[type="file"][data-slot]').forEach((input) => {
+          input.addEventListener('change', async () => {
+            const file = input.files?.[0];
+            const slot = input.getAttribute('data-slot');
+            if (!file || !slot) return;
+            try {
+              const dataUrl = await resizeImageFile(file);
+              imageCache[slot] = dataUrl;
+              await saveImageSlot(slot, dataUrl);
+              renderCharacterStage();
+              renderSlotPreviews();
+              showToast('立ち絵をスマホ内に保存しました');
+            } catch {
+              showToast('画像の読み込みに失敗しました');
+            } finally {
+              input.value = '';
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-clear]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slot = btn.getAttribute('data-clear');
+            imageCache[slot] = null;
+            try {
+              await deleteImageSlot(slot);
+            } catch {
+              // ignore
+            }
+            renderCharacterStage();
+            renderSlotPreviews();
+            showToast('立ち絵スロットを消去しました');
+          });
+        });
+
+        const scaleRange = document.getElementById('charaScaleRange');
+        const offsetRange = document.getElementById('charaOffsetRange');
+        scaleRange.value = String(state.charaScale);
+        offsetRange.value = String(state.charaOffsetY);
+        document.getElementById('charaScaleVal').textContent = String(state.charaScale);
+        document.getElementById('charaOffsetVal').textContent = String(state.charaOffsetY);
+
+        scaleRange.addEventListener('input', () => {
+          state.charaScale = Number(scaleRange.value);
+          document.getElementById('charaScaleVal').textContent = String(state.charaScale);
+          saveState();
+          renderCharacterStage();
+        });
+        offsetRange.addEventListener('input', () => {
+          state.charaOffsetY = Number(offsetRange.value);
+          document.getElementById('charaOffsetVal').textContent = String(state.charaOffsetY);
+          saveState();
+          renderCharacterStage();
+        });
+
+        // プロフィール保存
+        document.getElementById('charaNameInput').value = state.charaName;
+        document.getElementById('playerNameInput').value = state.playerName;
+        document.getElementById('saveProfileBtn').addEventListener('click', () => {
+          state.charaName = document.getElementById('charaNameInput').value.trim() || 'ファム・スール';
+          state.playerName = document.getElementById('playerNameInput').value.trim() || 'ダーリン';
+          saveState();
+          renderHeaderStats();
+          setDialogue(pickContextualDialogue('auto'));
+          showToast('名前設定を保存しました');
+        });
+
+        // Gemini API設定
+        document.getElementById('geminiKeyInput').value = localStorage.getItem(API_KEY_STORAGE) || '';
+        const modelSel = document.getElementById('geminiModelSelect');
+        const savedModel = state.geminiModel || 'gemini-2.5-flash';
+        if (!Array.from(modelSel.options).some((o) => o.value === savedModel)) {
+          const extraOpt = document.createElement('option');
+          extraOpt.value = savedModel;
+          extraOpt.textContent = savedModel;
+          modelSel.appendChild(extraOpt);
+        }
+        modelSel.value = savedModel;
+        document.getElementById('shareContextCheck').checked = Boolean(state.shareContext);
+        document.getElementById('saveApiBtn').addEventListener('click', saveAndTestGeminiKey);
+        document.getElementById('clearApiBtn').addEventListener('click', () => {
+          localStorage.removeItem(API_KEY_STORAGE);
+          document.getElementById('geminiKeyInput').value = '';
+          document.getElementById('apiTestStatus').textContent = 'APIキーを端末から消去しました。';
+          showToast('APIキーを消去しました');
+        });
+
+        // JSON書き出し・読み込み
+        document.getElementById('exportDataBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `pocket_portal_backup_${getLocalTodayStr()}.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+        });
+        document.getElementById('importDataBtn').addEventListener('click', () => {
+          document.getElementById('importDataFile').click();
+        });
+        document.getElementById('importDataFile').addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            state = {
+              ...structuredClone(defaultState),
+              ...parsed,
+              schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
+              quests: Array.isArray(parsed.quests) ? parsed.quests : []
+            };
+            saveState();
+            renderHeaderStats();
+            renderSchedules();
+            renderQuests();
+            showToast('バックアップデータを復元しました');
+          } catch {
+            showToast('JSONファイルの形式が正しくありません');
+          } finally {
+            e.target.value = '';
+          }
+        });
+
+        // PWAインストールプロンプト
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          document.getElementById('pwaInstallCard').style.display = 'block';
+        });
+        document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          document.getElementById('pwaInstallCard').style.display = 'none';
+        });
+      }
+
+      // 起動シーケンス
+      async function initApp() {
+        checkDailyQuestReset();
+        updateClockAndTheme();
+        setInterval(updateClockAndTheme, 15000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            updateClockAndTheme();
+          }
+        });
+
+        bindEvents();
+        renderHeaderStats();
+        renderSchedules();
+        renderQuests();
+        setDialogue(pickContextualDialogue('auto'));
+
+        await loadAllImageSlots();
+        fetchWeather();
+
+        // 当日ログボ未受取なら自動オープン
+        if (state.lastClaimDate !== getLocalTodayStr()) {
+          renderLoginModal();
+          document.getElementById('loginModal').classList.add('is-open');
+        }
+
+        // HTTPS / localhost 配信時のみ Service Worker を登録
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
