@@ -1437,7 +1437,7 @@
   <div class="app-shell" id="appShell" data-time="day">
     <!-- 背景フルスクリーンイラスト（朝・昼・夜で絵と背景が丸ごと切り替わる） -->
     <div class="scene-backdrop" aria-hidden="true">
-      <img id="charaImage" class="scene-img" src="./character-default.jpg" alt="キャラクターイラスト">
+      <img id="charaImage" class="scene-img" src="./character-default.jpg?v=10" alt="キャラクターイラスト">
       <div class="scene-scrim"></div>
     </div>
 
@@ -1586,7 +1586,7 @@
               <button type="button" class="side-card-btn" id="openRadioCardBtn">
                 <div class="card-text-col">
                   <div class="card-en-title">RADIO</div>
-                  <div class="card-jp-sub" id="cardRadioSub">5分ニュース読み上げ</div>
+                  <div class="card-jp-sub" id="cardRadioSub">5分音声ニュース</div>
                 </div>
                 <span class="card-circle-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
@@ -2069,9 +2069,9 @@
       const STORE_NAME = 'characterImages';
 
       const BUILTIN_SCENES = {
-        morning: './character-morning.jpg',
-        day: './character-default.jpg',
-        night: './character-night.jpg'
+        morning: './character-morning.jpg?v=10',
+        day: './character-default.jpg?v=10',
+        night: './character-night.jpg?v=10'
       };
 
       function getLocalTodayStr(dateObj = new Date()) {
@@ -3364,7 +3364,7 @@
           document.getElementById('cardRadioSub').textContent = '一時停止中';
         } else {
           playBtn.textContent = '再生';
-          document.getElementById('cardRadioSub').textContent = '5分ニュース読み上げ';
+          document.getElementById('cardRadioSub').textContent = '5分音声ニュース';
         }
 
         // 全体の文字数からおよその再生時間を計算して表示する（1分あたり約320文字×速度）

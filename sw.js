@@ -1,10 +1,10 @@
-const CACHE_NAME = 'zundamon-portal-v9';
+const CACHE_NAME = 'zundamon-portal-v10';
 const APP_SHELL = [
   './',
   './index.html',
-  './character-morning.jpg',
-  './character-default.jpg',
-  './character-night.jpg',
+  './character-morning.jpg?v=10',
+  './character-default.jpg?v=10',
+  './character-night.jpg?v=10',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
