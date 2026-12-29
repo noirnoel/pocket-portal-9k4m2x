@@ -1,13 +1,13 @@
 {
-  "name": "Room Log - マイポータル",
-  "short_name": "マイポータル",
-  "description": "予定・ToDo・天気・ニュースをまとめた自分専用ホームポータル",
+  "name": "ずんだもんルーム - マイポータル",
+  "short_name": "ずんだもん",
+  "description": "ずんだもんと過ごす予定・ToDo・天気・ニュース・5分読み上げポータル（非商用ファンツール）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#08101A",
-  "theme_color": "#08101A",
+  "background_color": "#060E0A",
+  "theme_color": "#060E0A",
   "lang": "ja",
   "icons": [
     {

@@ -4,27 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#08101A">
+  <meta name="theme-color" content="#060E0A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Room Log - マイポータル</title>
+  <title>ずんだもんルーム - マイポータル</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <style>
     :root {
-      --bg-base: #070F18;
-      --bg-surface: #0E1B2A;
-      --bg-elevated: #14263B;
-      --bg-glass: rgba(9, 20, 32, 0.74);
-      --bg-glass-strong: rgba(8, 17, 28, 0.9);
-      --border-glass: rgba(116, 207, 245, 0.42);
-      --border-ui: #6894BD;
-      --text-white: #F5F9FD;
-      --text-sub: #B8CFE4;
-      --accent-main: #4CC9F0;
-      --accent-soft: #8CE0FA;
-      --accent-cta: #F4C44E;
-      --accent-ok: #4ADE9F;
+      --bg-base: #060E0A;
+      --bg-surface: #0C1A13;
+      --bg-elevated: #12261C;
+      --bg-glass: rgba(8, 22, 15, 0.76);
+      --bg-glass-strong: rgba(7, 17, 12, 0.92);
+      --border-glass: rgba(74, 222, 128, 0.44);
+      --border-ui: #58A47B;
+      --text-white: #F4FBF7;
+      --text-sub: #B7DEC8;
+      --accent-main: #34D399;
+      --accent-soft: #6EE7B7;
+      --accent-cta: #F5C542;
+      --accent-ok: #4ADE80;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
@@ -39,7 +39,7 @@
 
     html, body {
       height: 100%;
-      background-color: #04080E;
+      background-color: #030906;
       color: var(--text-white);
       font-family: var(--font-sans);
       line-height: 1.45;
@@ -79,8 +79,8 @@
       display: flex;
       flex-direction: column;
       background-color: var(--bg-base);
-      border-left: 1px solid rgba(116, 207, 245, 0.18);
-      border-right: 1px solid rgba(116, 207, 245, 0.18);
+      border-left: 1px solid rgba(74, 222, 128, 0.2);
+      border-right: 1px solid rgba(74, 222, 128, 0.2);
       overflow: hidden;
     }
 
@@ -90,17 +90,17 @@
       inset: 0;
       z-index: 0;
       overflow: hidden;
-      background: #0B1624;
+      background: #08160F;
     }
 
     .scene-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 16%;
-      /* 右側にメニューカードが並ぶため、キャラをやや左寄りに自然配置 */
-      transform: translate(calc(-6% + var(--chara-offset-x, 0%)), var(--chara-offset, 0%)) scale(var(--chara-scale, 1.07));
-      transform-origin: center 30%;
+      object-position: center 12%;
+      /* ずんだもんのイラスト自体を左寄り構図にしているため、等倍を標準として耳先まで綺麗に収める */
+      transform: translateY(var(--chara-offset, 0%)) scale(var(--chara-scale, 1));
+      transform-origin: center 22%;
       transition: opacity 0.35s ease, transform 0.25s ease, filter 0.25s ease;
       user-select: none;
       -webkit-user-drag: none;
@@ -116,8 +116,8 @@
       inset: 0;
       pointer-events: none;
       background:
-        linear-gradient(180deg, rgba(6, 13, 22, 0.56) 0%, rgba(6, 13, 22, 0.14) 21%, rgba(6, 13, 22, 0.0) 45%, rgba(6, 13, 22, 0.45) 82%, rgba(6, 13, 22, 0.92) 100%),
-        linear-gradient(135deg, rgba(6, 14, 24, 0.45) 0%, rgba(6, 14, 24, 0.0) 38%);
+        linear-gradient(180deg, rgba(4, 14, 9, 0.56) 0%, rgba(4, 14, 9, 0.14) 21%, rgba(4, 14, 9, 0.0) 45%, rgba(4, 14, 9, 0.45) 82%, rgba(4, 14, 9, 0.92) 100%),
+        linear-gradient(135deg, rgba(4, 15, 10, 0.44) 0%, rgba(4, 15, 10, 0.0) 38%);
     }
 
     /* メインビュー領域 */
@@ -177,7 +177,7 @@
       font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 0.14em;
-      color: #D9ECF9;
+      color: #D7F5E5;
       margin-bottom: 1px;
     }
 
@@ -209,7 +209,7 @@
       font-size: 0.66rem;
       font-weight: 700;
       line-height: 1.15;
-      color: #D3E6F5;
+      color: #CBEFD9;
       letter-spacing: 0.05em;
     }
 
@@ -228,7 +228,7 @@
 
     .jst-muted {
       font-size: 0.68rem;
-      color: #C2D7E8;
+      color: #BDE4CE;
     }
 
     .period-switch-btn {
@@ -238,8 +238,8 @@
       min-height: 26px;
       padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(9, 22, 36, 0.55);
-      border: 1px solid rgba(116, 207, 245, 0.38);
+      background: rgba(7, 24, 15, 0.62);
+      border: 1px solid rgba(74, 222, 128, 0.42);
       color: #FFFFFF;
       font-size: 0.76rem;
       font-weight: 700;
@@ -259,7 +259,7 @@
       padding: 1px 4px 1px 0;
       background: transparent;
       border: none;
-      color: #F2F8FD;
+      color: #F2FBF5;
       font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
@@ -267,7 +267,7 @@
     }
 
     .weather-hilow {
-      color: #C3D8EA;
+      color: #BCE5CE;
       font-weight: 400;
       font-size: 0.72rem;
     }
@@ -336,7 +336,7 @@
       margin-left: 2px;
       padding: 10px 5px;
       border-radius: 999px;
-      background: rgba(7, 16, 26, 0.36);
+      background: rgba(6, 18, 12, 0.4);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
     }
@@ -347,7 +347,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.14em;
-      color: #F4F9FF;
+      color: #F4FBF7;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
       max-height: 200px;
     }
@@ -387,8 +387,8 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 3px;
-      border-color: rgba(116, 207, 245, 0.72);
-      background: linear-gradient(135deg, rgba(16, 40, 62, 0.84), rgba(10, 22, 36, 0.84));
+      border-color: rgba(74, 222, 128, 0.74);
+      background: linear-gradient(135deg, rgba(14, 48, 30, 0.86), rgba(8, 22, 15, 0.86));
     }
 
     .mini-pill-tag {
@@ -396,7 +396,7 @@
       padding: 1px 6px;
       border-radius: 999px;
       background: var(--accent-main);
-      color: #06101B;
+      color: #05140D;
       font-size: 0.6rem;
       font-weight: 800;
       letter-spacing: 0.06em;
@@ -428,8 +428,8 @@
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      border: 1px solid rgba(116, 207, 245, 0.45);
-      background: rgba(7, 17, 29, 0.6);
+      border: 1px solid rgba(74, 222, 128, 0.46);
+      background: rgba(6, 19, 13, 0.64);
       color: var(--accent-soft);
       display: inline-flex;
       align-items: center;
@@ -472,7 +472,7 @@
       z-index: 25;
       padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(9, 20, 32, 0.88);
+      background: rgba(7, 22, 14, 0.9);
       border: 1px solid var(--accent-soft);
       color: var(--accent-soft);
       font-size: 0.73rem;
@@ -500,8 +500,8 @@
       position: relative;
       width: 56%;
       min-width: 205px;
-      background: rgba(244, 247, 251, 0.95);
-      color: #1E293B;
+      background: rgba(246, 252, 248, 0.96);
+      color: #1A2E23;
       border-radius: 13px;
       padding: 9px 11px 10px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
@@ -514,7 +514,7 @@
       left: 36px;
       border-left: 7px solid transparent;
       border-right: 7px solid transparent;
-      border-bottom: 7px solid rgba(244, 247, 251, 0.95);
+      border-bottom: 7px solid rgba(246, 252, 248, 0.96);
     }
 
     .speech-head {
@@ -528,7 +528,7 @@
     .speech-name {
       font-size: 0.72rem;
       font-weight: 800;
-      color: #0369A1;
+      color: #047857;
     }
 
     .speech-next-btn {
@@ -536,9 +536,9 @@
       min-height: 24px;
       padding: 1px 6px;
       border-radius: 6px;
-      border: 1px solid #CBD5E1;
+      border: 1px solid #A7D7BE;
       background: #FFFFFF;
-      color: #334155;
+      color: #1F4733;
       font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
@@ -548,7 +548,7 @@
       font-size: 0.8rem;
       font-weight: 700;
       line-height: 1.48;
-      color: #1E293B;
+      color: #1A2E23;
     }
 
     /* チャット入力バー（右上チャットボタンで開閉） */
@@ -576,17 +576,17 @@
       align-items: center;
       gap: 9px;
       padding: 6px 12px;
-      background: rgba(7, 15, 25, 0.92);
-      border-top: 1px solid rgba(116, 207, 245, 0.28);
+      background: rgba(6, 15, 10, 0.94);
+      border-top: 1px solid rgba(74, 222, 128, 0.3);
       flex-shrink: 0;
     }
 
     .lv-hex {
       width: 32px;
       height: 36px;
-      background: linear-gradient(180deg, #5FD3F6, #2799C8);
+      background: linear-gradient(180deg, #6EE7B7, #10B981);
       clip-path: polygon(50% 0%, 100% 24%, 100% 76%, 50% 100%, 0% 76%, 0% 24%);
-      color: #06121E;
+      color: #05140D;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -639,15 +639,15 @@
       width: 100%;
       height: 6px;
       border-radius: 999px;
-      background: #0B1B2B;
-      border: 1px solid rgba(116, 207, 245, 0.35);
+      background: #091B12;
+      border: 1px solid rgba(74, 222, 128, 0.38);
       overflow: hidden;
     }
 
     .strip-exp-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #38BDF8, #8CE0FA);
+      background: linear-gradient(90deg, #10B981, #86EFAC);
       transition: width 0.35s ease;
     }
 
@@ -669,8 +669,8 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       padding: 5px 8px calc(var(--safe-bottom) + 5px);
-      background: #060D15;
-      border-top: 1px solid rgba(116, 207, 245, 0.2);
+      background: #050D09;
+      border-top: 1px solid rgba(74, 222, 128, 0.22);
       flex-shrink: 0;
     }
 
@@ -714,10 +714,10 @@
       line-height: 1.05;
     }
 
-    /* 選択中タブ：鮮やかなスカイシアン角丸ピル＋濃色文字（元動画と同じスタイル） */
+    /* 選択中タブ：鮮やかなずんだミントグリーン角丸ピル＋濃色文字（元動画と同じスタイル） */
     .nav-btn.is-active {
       background: var(--accent-main);
-      color: #06121E;
+      color: #05140D;
     }
 
     /* =========================================================
@@ -793,7 +793,7 @@
       min-height: 44px;
       padding: 8px 10px;
       border-radius: 8px;
-      background: #08121E;
+      background: #07140E;
       border: 1px solid var(--border-ui);
       color: var(--text-white);
     }
@@ -824,7 +824,7 @@
     .btn-primary {
       background: var(--accent-main);
       border-color: var(--accent-soft);
-      color: #06121E;
+      color: #05140D;
     }
 
     .btn-cta {
@@ -905,7 +905,7 @@
       font-size: 0.7rem;
       font-weight: 700;
       border: 1px solid var(--border-ui);
-      background: #0A1624;
+      background: #0A1C13;
     }
 
     .tag-badge.daily {
@@ -929,7 +929,7 @@
       padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid var(--border-ui);
-      background: #0A1624;
+      background: #0A1C13;
       color: var(--text-white);
       font-size: 0.79rem;
       font-weight: 700;
@@ -957,7 +957,7 @@
       gap: 12px;
       padding: 11px 12px;
       border-radius: 10px;
-      background: #091421;
+      background: #081710;
       border: 1px solid var(--border-ui);
       margin-bottom: 10px;
     }
@@ -994,7 +994,7 @@
       min-height: 44px;
       padding: 8px 10px;
       border-radius: 8px;
-      background: #091421;
+      background: #081710;
       border: 1px solid var(--border-ui);
       color: var(--text-sub);
       font-weight: 700;
@@ -1004,7 +1004,7 @@
     .subtab-btn.is-selected {
       background: var(--accent-main);
       border-color: var(--accent-main);
-      color: #06121E;
+      color: #05140D;
     }
 
     .news-list {
@@ -1064,7 +1064,7 @@
       width: 100%;
       height: 82px;
       border-radius: 6px;
-      background: #08121E;
+      background: #07140E;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -1089,7 +1089,7 @@
       line-height: 1.55;
       padding: 10px 12px;
       border-radius: 9px;
-      background: #091421;
+      background: #081710;
       border: 1px solid var(--border-ui);
     }
 
@@ -1097,7 +1097,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 10, 18, 0.82);
+      background: rgba(3, 12, 7, 0.84);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
@@ -1142,7 +1142,7 @@
     }
 
     .stamp-cell.is-claimed {
-      background: rgba(76, 201, 240, 0.16);
+      background: rgba(52, 211, 153, 0.18);
       border-color: var(--accent-main);
       color: var(--accent-soft);
     }
@@ -1188,7 +1188,7 @@
     }
 
     .app-tile-link:active, .app-tile-link:focus-visible {
-      background: rgba(116, 207, 245, 0.14);
+      background: rgba(74, 222, 128, 0.16);
     }
 
     .app-icon-box {
@@ -1249,7 +1249,7 @@
       display: none;
       margin-top: 10px;
       padding-top: 10px;
-      border-top: 1px solid rgba(116, 207, 245, 0.28);
+      border-top: 1px solid rgba(74, 222, 128, 0.28);
     }
 
     .apps-edit-box.is-open {
@@ -1268,7 +1268,7 @@
       padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border-ui);
-      background: #091421;
+      background: #081710;
       color: var(--text-sub);
       font-size: 0.73rem;
       font-weight: 700;
@@ -1276,7 +1276,7 @@
     }
 
     .preset-chip-btn.is-on {
-      background: rgba(76, 201, 240, 0.22);
+      background: rgba(52, 211, 153, 0.22);
       border-color: var(--accent-main);
       color: #FFFFFF;
     }
@@ -1288,8 +1288,8 @@
       padding: 9px 12px;
       margin-bottom: 10px;
       border-radius: 10px;
-      border: 1px solid rgba(116, 207, 245, 0.65);
-      background: linear-gradient(135deg, rgba(16, 44, 68, 0.92), rgba(10, 24, 40, 0.92));
+      border: 1px solid rgba(74, 222, 128, 0.65);
+      background: linear-gradient(135deg, rgba(14, 52, 33, 0.92), rgba(8, 26, 17, 0.92));
       color: var(--text-white);
       display: flex;
       align-items: center;
@@ -1302,7 +1302,7 @@
     .radio-stage-box {
       padding: 12px;
       border-radius: 12px;
-      background: #081320;
+      background: #07160F;
       border: 1px solid var(--border-ui);
       margin: 10px 0 12px;
     }
@@ -1311,7 +1311,7 @@
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(76, 201, 240, 0.2);
+      background: rgba(52, 211, 153, 0.2);
       border: 1px solid var(--accent-main);
       color: var(--accent-soft);
       font-size: 0.72rem;
@@ -1333,7 +1333,7 @@
       height: 6px;
       margin-top: 10px;
       border-radius: 999px;
-      background: #102236;
+      background: #0F271B;
       overflow: hidden;
     }
 
@@ -1384,7 +1384,7 @@
       min-height: 36px;
       border-radius: 8px;
       border: 1px solid var(--border-ui);
-      background: #091421;
+      background: #081710;
       color: var(--text-sub);
       font-size: 0.76rem;
       font-weight: 700;
@@ -1394,7 +1394,7 @@
     .speed-chip.is-active {
       background: var(--accent-main);
       border-color: var(--accent-main);
-      color: #06121E;
+      color: #05140D;
     }
 
     /* トースト */
@@ -1405,7 +1405,7 @@
       transform: translateX(-50%);
       padding: 7px 15px;
       border-radius: 999px;
-      background: rgba(12, 26, 42, 0.96);
+      background: rgba(10, 30, 20, 0.96);
       border: 1px solid var(--accent-soft);
       color: var(--text-white);
       font-size: 0.81rem;
@@ -1441,7 +1441,7 @@
       <div class="scene-scrim"></div>
     </div>
 
-    <h1 class="sr-only">Room Log マイポータル</h1>
+    <h1 class="sr-only">ずんだもんルーム マイポータル</h1>
 
     <!-- メインコンテンツ -->
     <main class="main-area">
@@ -1504,7 +1504,7 @@
           <!-- 中段：左端の縦書きひと言 ＆ 右側メニューカード群 -->
           <div class="home-middle-layer">
             <div class="vertical-quote-wrap">
-              <p class="vertical-quote" id="verticalLineText">木漏れ日の下で待ってたよ</p>
+              <p class="vertical-quote" id="verticalLineText">お部屋で待ってたのだ</p>
             </div>
 
             <div class="right-card-stack num">
@@ -1599,7 +1599,7 @@
 
           <!-- キャラクター3部位タップ領域 -->
           <div class="tap-zones" id="tapZones" aria-label="キャラクタータップ領域">
-            <button type="button" class="tap-zone-btn" data-zone="head" aria-label="頭・髪飾りをタップ"></button>
+            <button type="button" class="tap-zone-btn" data-zone="head" aria-label="枝豆の耳・頭をタップ"></button>
             <button type="button" class="tap-zone-btn" data-zone="face" aria-label="顔・瞳をタップ"></button>
             <button type="button" class="tap-zone-btn" data-zone="hand" aria-label="手元をタップ"></button>
           </div>
@@ -1608,10 +1608,10 @@
           <div class="speech-row">
             <div class="speech-bubble" id="speechBubbleCard">
               <div class="speech-head">
-                <span class="speech-name" id="speakerNameLabel">セレス</span>
+                <span class="speech-name" id="speakerNameLabel">ずんだもん</span>
                 <button type="button" class="speech-next-btn" id="nextLineBtn" aria-label="別のセリフを表示">切替</button>
               </div>
-              <p class="speech-body" id="dialogueText">今日も無理せず、自分のペースでいこうね。予定やニュースは右のカードからすぐ見られるよ。</p>
+              <p class="speech-body" id="dialogueText">今日も無理せず、自分のペースでいくのだ！予定やニュースは右のカードからすぐ見られるのだ。</p>
             </div>
 
             <form class="chat-bar-form" id="chatInlineForm">
@@ -1820,8 +1820,8 @@
             </div>
 
             <div class="field-row">
-              <label for="charaScaleRange">イラスト拡大率：<span class="num" id="charaScaleVal">107</span>%</label>
-              <input type="range" id="charaScaleRange" min="95" max="140" step="1" value="107">
+              <label for="charaScaleRange">イラスト拡大率：<span class="num" id="charaScaleVal">100</span>%</label>
+              <input type="range" id="charaScaleRange" min="85" max="135" step="1" value="100">
             </div>
             <div class="field-row">
               <label for="charaOffsetRange">上下位置：<span class="num" id="charaOffsetVal">0</span>%</label>
@@ -1834,7 +1834,7 @@
             <div class="field-row-inline">
               <div>
                 <label for="charaNameInput">キャラクター名</label>
-                <input type="text" id="charaNameInput" class="input-box" maxlength="30" value="セレス">
+                <input type="text" id="charaNameInput" class="input-box" maxlength="30" value="ずんだもん">
               </div>
               <div>
                 <label for="playerNameInput">あなたの呼び名</label>
@@ -1882,7 +1882,7 @@
           </div>
 
           <div class="disclaimer-box">
-            標準搭載の朝・昼・夜イラストは本アプリ専用のオリジナル制作画像です。登録した予定・ToDo・追加画像・APIキーはすべてお使いのスマートフォン端末内にのみ保存されます。
+            本アプリは「東北ずん子・ずんだもんプロジェクト」の非商用利用ガイドラインに基づき制作した個人用ファンツール（公式とは無関係）です。標準搭載の朝・昼・夜イラストは本アプリ専用の非商用生成画像です。5分ニュースの読み上げにはスマートフォンの標準音声機能を使用しています。登録した予定・ToDo・追加画像・APIキーはすべてお使いのスマートフォン端末内にのみ保存されます。
           </div>
         </div>
       </section>
@@ -1897,7 +1897,7 @@
       <div class="strip-mid">
         <div class="strip-top-text">
           <div class="strip-name-group">
-            <span id="stripCharaName">セレス</span>
+            <span id="stripCharaName">ずんだもん</span>
             <span class="affection-pill" id="affectionText">♥ 10</span>
           </div>
           <span class="exp-num-text" id="expText">EXP 0/100</span>
@@ -1963,7 +1963,7 @@
           <h2 style="font-size:1.05rem; font-weight:800;" id="loginModalTitle">ログインボーナス</h2>
           <span style="font-size:0.75rem; color:var(--text-sub);" class="num" id="loginCycleSub">7日サイクル</span>
         </div>
-        <p style="font-size:0.82rem; color:var(--text-sub);" id="loginModalMessage">今日も来てくれてありがとう！本日のボーナスを受け取れます。</p>
+        <p style="font-size:0.82rem; color:var(--text-sub);" id="loginModalMessage">今日も来てくれて嬉しいのだ！本日のボーナスを受け取れるのだ。</p>
         <div class="stamp-grid num" id="stampGrid"></div>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button type="button" class="btn btn-cta btn-block" id="claimBonusBtn">受け取る</button>
@@ -2091,8 +2091,8 @@
       }
 
       const defaultState = {
-        themeVersion: 4,
-        charaName: 'セレス',
+        themeVersion: 5,
+        charaName: 'ずんだもん',
         playerName: 'あなた',
         level: 1,
         exp: 0,
@@ -2103,7 +2103,7 @@
         lastDailyResetDate: getLocalTodayStr(),
         tapExpDate: getLocalTodayStr(),
         tapExpCount: 0,
-        charaScale: 107,
+        charaScale: 100,
         charaOffsetY: 0,
         timeModeOverride: 'auto', // auto | morning | day | night
         cityValue: '35.6895,139.6917,東京',
@@ -2135,9 +2135,8 @@
             quests: Array.isArray(parsed.quests) ? parsed.quests : structuredClone(defaultState.quests)
           };
           if (!parsed.themeVersion || parsed.themeVersion < 3) {
-            if (merged.charaName === 'ファム・スール') merged.charaName = 'セレス';
+            if (merged.charaName === 'ファム・スール') merged.charaName = 'ずんだもん';
             if (merged.playerName === 'ダーリン' || merged.playerName === 'マスター') merged.playerName = 'あなた';
-            if (!parsed.charaScale || parsed.charaScale === 100) merged.charaScale = 107;
             if (merged.timeModeOverride === 'evening') merged.timeModeOverride = 'auto';
             merged.themeVersion = 3;
           }
@@ -2146,6 +2145,16 @@
               merged.enabledPresetApps = ['svwb', ...merged.enabledPresetApps];
             }
             merged.themeVersion = 4;
+          }
+          // ずんだもん仕様（v5）への自動引き継ぎ：旧キャラ名と旧拡大率をずんだもん標準へ整える
+          if (!parsed.themeVersion || parsed.themeVersion < 5) {
+            if (merged.charaName === 'セレス' || merged.charaName === 'ファム・スール') {
+              merged.charaName = 'ずんだもん';
+            }
+            if (!parsed.charaScale || parsed.charaScale === 107) {
+              merged.charaScale = 100;
+            }
+            merged.themeVersion = 5;
           }
           if (typeof merged.affection !== 'number') merged.affection = 10 + (merged.level - 1) * 8;
           return merged;
@@ -2219,17 +2228,17 @@
         saveState();
         renderHeaderStats();
         if (leveledUp) {
-          showToast(`Lv.${state.level} にアップしました！`);
-          setDialogue(`いつも来てくれてありがとう。Lv.${state.level} になったよ、これからもよろしくね。`);
+          showToast(`Lv.${state.level} にアップしたのだ！`);
+          setDialogue(`いつも来てくれてありがとうなのだ！ Lv.${state.level} になったのだ、これからもよろしくなのだ！`);
         } else if (reason) {
           showToast(`${reason} (+${amount} EXP)`);
         }
       }
 
       const PERIOD_INFO = {
-        morning: { label: '朝', vertical: '温かいお茶を淹れたよ' },
-        day: { label: '昼', vertical: '木漏れ日の下で待ってたよ' },
-        night: { label: '夜', vertical: '夜更かしはほどほどにね' }
+        morning: { label: '朝', vertical: 'おはようなのだ！' },
+        day: { label: '昼', vertical: 'お部屋で待ってたのだ' },
+        night: { label: '夜', vertical: '夜更かしはほどほどなのだ' }
       };
 
       function getEffectiveTimePeriod(hour = new Date().getHours()) {
@@ -2568,7 +2577,7 @@
         renderHeaderStats();
       }
 
-      // 自然な日常会話トーンのセリフ
+      // ずんだもん口調の日常会話セリフ
       function pickContextualDialogue(trigger = 'auto') {
         const today = getLocalTodayStr();
         const todayScheds = state.schedules.filter((s) => s.date === today);
@@ -2577,54 +2586,54 @@
 
         if (trigger === 'head') {
           const lines = [
-            '花の髪飾り、ずれてなかった？ そっと直してくれてありがとう。',
-            'ふふ、頭を撫でられると少し照れるけど……嫌じゃないよ。',
-            '髪、綺麗に梳かしておいたんだ。気づいてくれて嬉しいな。'
+            '枝豆の耳をなでなでするのはくすぐったいのだ！でも嬉しいのだ。',
+            'わっ、ずんだの耳はデリケートなのだ！そっとなでてほしいのだ。',
+            'えへへ、頭をなでられると元気が湧いてくるのだ！'
           ];
           return lines[Math.floor(Math.random() * lines.length)];
         }
         if (trigger === 'face') {
           const lines = [
-            'そんなにじっと見つめられると、なんだか恥ずかしいね。',
-            'どうしたの？ 何か話したいことがあったら、いつでも聞くよ。',
-            '左右で色の違う目、やっぱり気になる？ ふふ、私の目印みたいなものだよ。'
+            'そんなにじっと見つめられると照れるのだ……。',
+            'どうしたのだ？ 何か話したいことがあったら、いつでも聞くのだ！',
+            'ボクの顔にずんだ餡でもついてるのだ？ ふふっ、冗談なのだ。'
           ];
           return lines[Math.floor(Math.random() * lines.length)];
         }
         if (trigger === 'hand') {
-          if (period === 'morning') return 'このマグカップ、まだ温かいよ。一緒にひと息つこう？';
-          if (period === 'night') return '夜は少し冷えるからブランケットを出してきたの。風邪ひかないようにね。';
-          return 'ほら、青い花びらが手のひらに乗ったよ。いいことがありそうだね。';
+          if (period === 'morning') return '温かい緑茶を淹れたのだ！ 一緒にひと息つくのだ。';
+          if (period === 'night') return '夜は冷えるからクッションを抱いて暖かくするのだ！ 風邪ひかないでほしいのだ。';
+          return '今日も元気いっぱいに手を振ってお出迎えなのだ！ いいことがありそうなのだ。';
         }
 
         const pool = [];
         if (period === 'morning') {
           pool.push(
-            'おはよう！ 温かい紅茶を淹れたところだよ。今日もいい1日になりますように。',
-            '朝の光が気持ちいいね。出かける前に今日の予定と天気を見ておこうか。'
+            'おはようなのだ！ 温かいお茶を淹れたところなのだ。今日もいい1日にするのだ！',
+            '朝の光が気持ちいいのだ！ 出かける前に今日の予定と天気を見ておくのだ。'
           );
         } else if (period === 'day') {
           pool.push(
-            'お疲れさま。少し一息つきたいときは、いつでもここを開いてね。',
-            '日差しが穏やかで過ごしやすいね。午後も無理せず自分のペースでいこう。'
+            'お疲れさまなのだ！ 少し一息つきたいときは、いつでもここを開いてほしいのだ。',
+            'お部屋でのんびり待ってたのだ。午後も無理せず自分のペースでいくのだ！'
           );
         } else {
           pool.push(
-            '今日もお疲れさま。外はもうすっかり夜だね、ゆっくり休めてる？',
-            '窓の外、三日月が綺麗に出てるよ。夜更かしはほどほどにして、暖かくして寝てね。'
+            '今日もお疲れさまなのだ！ 外はもう夜なのだ、ゆっくり休めてるのだ？',
+            '窓の外、三日月が綺麗に出てるのだ。夜更かしはほどほどにして、暖かくして寝るのだ！'
           );
         }
 
         if (todayScheds.length > 0) {
-          pool.push(`今日は「${todayScheds[0].title}」の予定が入ってるね。忘れ物はない？`);
+          pool.push(`今日は「${todayScheds[0].title}」の予定が入ってるのだ。忘れ物はないかチェックするのだ！`);
         }
         if (remainQuests.length > 0) {
-          pool.push(`残りのToDoはあと ${remainQuests.length} 件だよ。ひとつずつ片付けていこうね。`);
+          pool.push(`残りのToDoはあと ${remainQuests.length} 件なのだ。ひとつずつ片付けていくのだ！`);
         } else {
-          pool.push('今日のToDoは全部完了してるよ！ さすがだね、ゆっくり休んで。');
+          pool.push('今日のToDoは全部完了してるのだ！ さすがなのだ、ゆっくり休むのだ！');
         }
         if (latestWeatherSummary && latestWeatherSummary.rainProb >= 50) {
-          pool.push(`今日は降水確率が ${latestWeatherSummary.rainProb}% みたい。傘を持っていくと安心だよ。`);
+          pool.push(`今日は降水確率が ${latestWeatherSummary.rainProb}% みたいなのだ。傘を持っていくと安心なのだ！`);
         }
 
         return pool[Math.floor(Math.random() * pool.length)];
@@ -2739,7 +2748,7 @@
         if (imgEl.getAttribute('src') !== src) {
           imgEl.setAttribute('src', src);
         }
-        imgEl.style.setProperty('--chara-scale', String((state.charaScale || 107) / 100));
+        imgEl.style.setProperty('--chara-scale', String((state.charaScale || 100) / 100));
         imgEl.style.setProperty('--chara-offset', `${state.charaOffsetY || 0}%`);
       }
 
@@ -2834,12 +2843,12 @@
           btn.disabled = true;
           btn.textContent = '本日は受取済みです';
           btn.style.opacity = '0.6';
-          msg.textContent = '本日のログインボーナスは受け取り済みです。また明日も待ってるね。';
+          msg.textContent = '本日のログインボーナスは受け取り済みなのだ！ また明日も待ってるのだ。';
         } else {
           btn.disabled = false;
           btn.textContent = '受け取る';
           btn.style.opacity = '1';
-          msg.textContent = 'ログインありがとう！本日の経験値ボーナスを受け取れます。';
+          msg.textContent = 'ログインありがとうなのだ！ 本日の経験値ボーナスを受け取れるのだ。';
         }
       }
 
@@ -2863,7 +2872,7 @@
         saveState();
 
         gainExp(reward.exp, 3, `ログイン ${state.streak}日目`);
-        setDialogue(`ログイン${state.streak}日目ありがとう！ 今日もいい1日にしようね。`);
+        setDialogue(`ログイン${state.streak}日目ありがとうなのだ！ 今日もいい1日にするのだ！`);
         renderLoginModal();
       }
 
@@ -3246,16 +3255,16 @@
         return [];
       }
 
-      // 約5分間（1,300〜1,650文字前後）の読み上げ台本を組み立てる
+      // 約5分間（1,300〜1,650文字前後）のずんだもん風ニュース読み上げ台本を組み立てる
       async function buildFiveMinuteRadioSegments() {
         const now = new Date();
         const daysJp = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
         const periodKey = getEffectiveTimePeriod(now.getHours()).key;
         const greeting = periodKey === 'morning'
-          ? 'おはようございます。'
+          ? 'おはようなのだ！'
           : periodKey === 'day'
-            ? 'こんにちは。'
-            : 'こんばんは。今日もお疲れさまです。';
+            ? 'こんにちはなのだ！'
+            : 'こんばんはなのだ！ 今日もお疲れさまなのだ。';
 
         const today = getLocalTodayStr(now);
         const todaySchedCount = state.schedules.filter((s) => s.date === today).length;
@@ -3264,17 +3273,17 @@
         let weatherSentence = '';
         if (latestWeatherSummary) {
           const rainAdvice = latestWeatherSummary.rainProb >= 50
-            ? '雨が降りやすいので、傘を持っていくと安心です。'
-            : '大きな雨の心配は少なそうです。';
-          weatherSentence = `現在の${latestWeatherSummary.area}の天気は${latestWeatherSummary.text}、気温は${latestWeatherSummary.temp}度、降水確率は${latestWeatherSummary.rainProb}パーセントです。${rainAdvice}`;
+            ? '雨が降りやすいから、傘を持っていくと安心なのだ！'
+            : '大きな雨の心配は少なそうなのだ。';
+          weatherSentence = `現在の${latestWeatherSummary.area}の天気は${latestWeatherSummary.text}、気温は${latestWeatherSummary.temp}度、降水確率は${latestWeatherSummary.rainProb}パーセントなのだ。${rainAdvice}`;
         }
 
-        const planSentence = `今日の予定は${todaySchedCount}件、残りのやることは${remainQuestCount}件です。`;
+        const planSentence = `今日の予定は${todaySchedCount}件、残りのやることは${remainQuestCount}件なのだ。`;
 
         const segments = [
           {
             label: 'オープニング',
-            text: `${greeting}${now.getMonth() + 1}月${now.getDate()}日、${daysJp[now.getDay()]}の5分ニュースをお届けします。${weatherSentence}${planSentence}それでは、今日の主要なニュースを見ていきましょう。`
+            text: `${greeting}${now.getMonth() + 1}月${now.getDate()}日、${daysJp[now.getDay()]}の5分ニュースをお届けするのだ！${weatherSentence}${planSentence}それでは、今日の主要なニュースを見ていくのだ。`
           }
         ];
 
@@ -3288,7 +3297,7 @@
 
         if (topGeneral.length > 0) {
           topGeneral.forEach((item, idx) => {
-            const lead = idx === 0 ? 'はじめに、総合ニュースを5本お伝えします。1つ目です。' : `総合ニュース、${idx + 1}つ目です。`;
+            const lead = idx === 0 ? 'はじめに、総合ニュースを5本お伝えするのだ。1つ目なのだ！' : `総合ニュース、${idx + 1}つ目なのだ。`;
             const body = item.summary ? `。${item.summary}` : '。';
             segments.push({
               label: `総合ニュース ${idx + 1}/${topGeneral.length}`,
@@ -3299,7 +3308,7 @@
 
         if (topAi.length > 0) {
           topAi.forEach((item, idx) => {
-            const lead = idx === 0 ? '続いて、注目のAIニュースをお伝えします。1つ目です。' : `AIニュース、${idx + 1}つ目です。`;
+            const lead = idx === 0 ? '続いて、注目のAIニュースをお伝えするのだ。1つ目なのだ！' : `AIニュース、${idx + 1}つ目なのだ。`;
             const body = item.summary ? `。${item.summary}` : '。';
             segments.push({
               label: `AIニュース ${idx + 1}/${topAi.length}`,
@@ -3311,12 +3320,12 @@
         if (topGeneral.length === 0 && topAi.length === 0) {
           segments.push({
             label: 'お知らせ',
-            text: '現在ニュースの取得先サーバーが混み合っているか、インターネットに繋がっていないため、記事を取得できませんでした。通信状態の良いところで再度お試しください。'
+            text: '今はニュースの取得先サーバーが混み合っているか、ネットに繋がっていないみたいなのだ。通信状態の良いところでまた試してほしいのだ！'
           });
         } else {
           segments.push({
             label: 'エンディング',
-            text: '以上、本日の主要5分ニュースをお伝えしました。気になる記事はニュース一覧からタップして本文を読めます。今日も自分のペースで、良い1日をお過ごしください。'
+            text: '以上、本日の主要5分ニュースをお伝えしたのだ！ 気になる記事はニュース一覧からタップして本文を読めるのだ。今日も自分のペースで、良い1日を過ごすのだ！'
           });
         }
 
@@ -3445,17 +3454,17 @@
         }
       }
 
-      // Gemini API 会話
+      // Gemini API 会話（ずんだもん口調）
       async function askGeminiCharacter(userMessage) {
         const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
         if (!apiKey) {
-          setDialogue('（設定タブでGemini APIキーを登録すると自由会話ができるよ！） ' + pickContextualDialogue('auto'));
+          setDialogue('（設定タブでGemini APIキーを登録すると自由会話ができるのだ！） ' + pickContextualDialogue('auto'));
           return;
         }
 
         const sendBtn = document.getElementById('chatSendBtn');
         sendBtn.disabled = true;
-        setDialogue('……（少し考えてから返事をしているよ）');
+        setDialogue('うーんと……（少し考えてから返事してるのだ）');
 
         let contextNote = '';
         if (state.shareContext) {
@@ -3466,8 +3475,8 @@
         }
 
         const sysInstruction = [
-          `あなたはユーザーのスマホポータルに住む穏やかで優しいパートナー「${state.charaName}」です。`,
-          `相手のことは「${state.playerName}」と呼び、大げさなファンタジー用語は使わず、日常に寄り添う自然で親しみやすい話し言葉（2〜3文・90文字以内）で返答してください。`,
+          `あなたはユーザーのスマホポータルに住む元気で親しみやすいパートナー「${state.charaName}」です。`,
+          `一人称は「ボク」、相手のことは「${state.playerName}」と呼び、語尾に自然な「〜なのだ！」「〜なのだ。」を使って明るく親しみやすく（2〜3文・90文字以内）返答してください。`,
           contextNote
         ].filter(Boolean).join(' ');
 
@@ -3490,9 +3499,9 @@
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          setDialogue(reply || 'ごめんね、うまく聞き取れなかったみたい。もう一度話しかけてみて？');
+          setDialogue(reply || 'ごめんなのだ、うまく聞き取れなかったみたいなのだ。もう一回話しかけてほしいのだ！');
         } catch (err) {
-          setDialogue(`通信エラーになったみたい（${err.message}）。設定タブのAPIキーを確かめてみてね。`);
+          setDialogue(`通信エラーになったみたいなのだ（${err.message}）。設定タブのAPIキーを確かめてみてほしいのだ。`);
         } finally {
           sendBtn.disabled = false;
         }
@@ -4022,7 +4031,7 @@
         document.getElementById('charaNameInput').value = state.charaName;
         document.getElementById('playerNameInput').value = state.playerName;
         document.getElementById('saveProfileBtn').addEventListener('click', () => {
-          state.charaName = document.getElementById('charaNameInput').value.trim() || 'セレス';
+          state.charaName = document.getElementById('charaNameInput').value.trim() || 'ずんだもん';
           state.playerName = document.getElementById('playerNameInput').value.trim() || 'あなた';
           saveState();
           renderHeaderStats();

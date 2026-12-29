@@ -1,4 +1,4 @@
-const CACHE_NAME = 'room-log-portal-v8';
+const CACHE_NAME = 'zundamon-portal-v9';
 const APP_SHELL = [
   './',
   './index.html',
